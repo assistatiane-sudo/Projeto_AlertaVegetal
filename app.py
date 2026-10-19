@@ -1,4 +1,5 @@
-from flask import Flask
+
+from flask import Flask, request, redirect
 import mysql.connector
 from config import DB_CONFIG
 
@@ -15,6 +16,8 @@ def index():
     <h1>Projeto Alerta Vegetal</h1>
     <p>Projeto para suporte alimentício em geral.</p>
     <a href="/vegetais">Ver vegetais</a>
+    <br><br>
+    <a href="/vegetais/novo">Cadastrar vegetal</a>
     """
 
 
@@ -34,15 +37,17 @@ def listar_vegetais():
         <h1>Vegetais</h1>
         <a href="/">Voltar</a>
         <br><br>
+        <a href="/vegetais/novo">Cadastrar vegetal</a>
+        <br><br>
 
         <table border="1" cellpadding="8">
             <tr>
-                <th>id_vegetal</th>
-                <th>nome</th>
-                <th>data_compra</th>
-                <th>data_validade</th>
-                <th>quantidade</th>
-                <th>estado</th>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Data da compra</th>
+                <th>Data de validade</th>
+                <th>Quantidade</th>
+                <th>Estado</th>
             </tr>
         """
 
@@ -54,16 +59,16 @@ def listar_vegetais():
                 <td>{vegetal['data_compra']}</td>
                 <td>{vegetal['data_validade']}</td>
                 <td>{vegetal['quantidade']}</td>
-                 <td>{vegetal['estado']}</td>
+                <td>{vegetal['estado']}</td>
             </tr>
             """
 
         html += "</table>"
         return html
 
-    except Exception as erro:
+    except Exception:
         app.logger.exception("Erro ao listar vegetais")
-        return f"Erro ao listar vegetais: {erro}", 500
+        return "Erro ao listar vegetais. Verifique o terminal.", 500
 
     finally:
         if cursor is not None:
@@ -72,67 +77,81 @@ def listar_vegetais():
         if conexao is not None and conexao.is_connected():
             conexao.close()
 
-            from flask import request, redirect
 
 @app.route("/vegetais/novo")
-def formulario_aluno():
+def formulario_vegetal():
     return """
     <h1>Cadastrar vegetais</h1>
 
     <form method="POST" action="/vegetais/cadastrar">
-        <label>nome:</label><br>
+        <label>Nome:</label><br>
         <input type="text" name="nome" required><br><br>
 
-        <label>data_compra:</label><br>
+        <label>Data da compra:</label><br>
         <input type="date" name="data_compra" required><br><br>
 
-        <label>data_validade:</label><br>
-        <input type="text" name="data_validade" required><br><br>
+        <label>Data de validade:</label><br>
+        <input type="date" name="data_validade" required><br><br>
 
-        <label>quantidade:</label><br>
-        <input type="text" name="quantidade"><br><br>
+        <label>Quantidade:</label><br>
+        <input type="number" name="quantidade" min="0" required><br><br>
 
-        <label>estado:</label><br>
-        <input type="text" name="estado"><br><br>
+        <label>Estado:</label><br>
+        <input type="text" name="estado" required><br><br>
+
         <button type="submit">Salvar</button>
     </form>
 
     <br>
-    <a href="/alunos">Voltar para lista</a>
+    <a href="/vegetais">Voltar para a lista</a>
     """
 
 
 @app.route("/vegetais/cadastrar", methods=["POST"])
-def cadastrar_vegetais():
+def cadastrar_vegetal():
+    conexao = None
+    cursor = None
+
     try:
         nome = request.form["nome"]
         data_compra = request.form["data_compra"]
         data_validade = request.form["data_validade"]
-        quantidade = request.form.get("quantidade")
+        quantidade = request.form["quantidade"]
+        estado = request.form["estado"]
 
         conexao = conectar()
         cursor = conexao.cursor()
 
         sql = """
-            INSERT INTO aluno (nome, serie, turma, telefone)
-            VALUES (%s, %s, %s, %s)
+            INSERT INTO vegetais
+            (nome, data_compra, data_validade, quantidade, estado)
+            VALUES (%s, %s, %s, %s, %s)
         """
 
-        valores = (nome, serie, turma, telefone)
+        valores = (
+            nome,
+            data_compra,
+            data_validade,
+            quantidade,
+            estado
+        )
 
         cursor.execute(sql, valores)
         conexao.commit()
 
-        cursor.close()
-        conexao.close()
+        return redirect("/vegetais")
 
-        return redirect("/alunos")
+    except Exception:
+        app.logger.exception("Erro ao cadastrar vegetal")
+        return "Erro ao cadastrar vegetal. Verifique o terminal.", 500
 
-    except Exception as erro:
-        return f"Erro ao cadastrar aluno: {erro}"
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        if conexao is not None and conexao.is_connected():
+            conexao.close()
 
 
-if __name__ == "__main__":
-    app.run(debug=True)
 if __name__ == "__main__":
     app.run(debug=True)
