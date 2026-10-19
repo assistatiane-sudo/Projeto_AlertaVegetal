@@ -72,5 +72,67 @@ def listar_vegetais():
         if conexao is not None and conexao.is_connected():
             conexao.close()
 
+            from flask import request, redirect
+
+@app.route("/vegetais/novo")
+def formulario_aluno():
+    return """
+    <h1>Cadastrar vegetais</h1>
+
+    <form method="POST" action="/vegetais/cadastrar">
+        <label>nome:</label><br>
+        <input type="text" name="nome" required><br><br>
+
+        <label>data_compra:</label><br>
+        <input type="date" name="data_compra" required><br><br>
+
+        <label>data_validade:</label><br>
+        <input type="text" name="data_validade" required><br><br>
+
+        <label>quantidade:</label><br>
+        <input type="text" name="quantidade"><br><br>
+
+        <label>estado:</label><br>
+        <input type="text" name="estado"><br><br>
+        <button type="submit">Salvar</button>
+    </form>
+
+    <br>
+    <a href="/alunos">Voltar para lista</a>
+    """
+
+
+@app.route("/vegetais/cadastrar", methods=["POST"])
+def cadastrar_vegetais():
+    try:
+        nome = request.form["nome"]
+        data_compra = request.form["data_compra"]
+        data_validade = request.form["data_validade"]
+        quantidade = request.form.get("quantidade")
+
+        conexao = conectar()
+        cursor = conexao.cursor()
+
+        sql = """
+            INSERT INTO aluno (nome, serie, turma, telefone)
+            VALUES (%s, %s, %s, %s)
+        """
+
+        valores = (nome, serie, turma, telefone)
+
+        cursor.execute(sql, valores)
+        conexao.commit()
+
+        cursor.close()
+        conexao.close()
+
+        return redirect("/alunos")
+
+    except Exception as erro:
+        return f"Erro ao cadastrar aluno: {erro}"
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
 if __name__ == "__main__":
     app.run(debug=True)
