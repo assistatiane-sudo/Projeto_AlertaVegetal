@@ -97,7 +97,12 @@ def formulario_vegetal():
         <input type="number" name="quantidade" min="0" required><br><br>
 
         <label>Estado:</label><br>
-        <input type="text" name="estado" required><br><br>
+        <select name="estado" required>
+            <option value="">...</option>
+            <option value="Bom">Bom</option>
+            <option value="Estragado">Estragado</option>
+        </select>
+        <br><br>
 
         <button type="submit">Salvar</button>
     </form>
