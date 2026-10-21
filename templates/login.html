@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Alerta Vegetal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-container {
+            background-color: #cce3ca; /* Cor de fundo verde-claro do protótipo */
+            padding: 30px 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            text-align: center;
+        }
+
+        .login-container h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn-submit {
+            background-color: #333;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            background-color: #555;
+        }
+
+        .forgot-password {
+            display: block;
+            margin-top: 12px;
+            font-size: 11px;
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .signup-section {
+            margin-top: 25px;
+        }
+
+        .signup-section p {
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #444;
+        }
+
+        .btn-signup {
+            background-color: #333;
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .btn-signup:hover {
+            background-color: #555;
+        }
+
+        /* Estilização das mensagens do Flask (flash) */
+        .alert {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .alert.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert.sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="login-container">
+        <h2>LOGIN</h2>
+
+        <!-- Exibição de mensagens flash do Flask -->
+       
+
+        <!-- Formulário de Autenticação -->
+        <form action="/login/autenticar" method="POST">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required placeholder="Seu e-mail" autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" required placeholder="********" autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn-submit">SIGN IN</button>
+        </form>
+
+        <a href="/recuperar-senha" class="forgot-password">Esqueceu a senha?</a>
+
+        <div class="signup-section">
+            <p>Não tem uma conta?</p>
+            <a href="/cadastro" class="btn-signup">SIGN UP</a>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -160,3 +160,69 @@ def cadastrar_vegetal():
 
 if __name__ == "__main__":
     app.run(debug=True)
+from flask import Flask, render_template, request, redirect, session, flash
+from werkzeug.security import check_password_hash, generate_password_hash
+
+# Certifique-se de definir a chave secreta da aplicação para o uso de session e flash
+app.secret_key = "sua_chave_secreta_aqui"
+
+
+@app.route("/login")
+def login():
+    return render_template("login.html")
+
+
+@app.route("/login/autenticar", methods=["POST"])
+def autenticar():
+    email = request.form.get("email")
+    senha = request.form.get("senha")
+
+    if not email or not senha:
+        flash("Preencha todos os campos.", "erro")
+        return redirect("/login")
+
+    conexao = None
+    try:
+        conexao = conectar()
+        cursor = conexao.cursor(dictionary=True)
+
+        # Busca o usuário apenas pelo e-mail e status ativo
+        sql = """
+            SELECT id_usuario, nome, perfil, senha
+            FROM usuario
+            WHERE email = %s
+              AND status = 'Ativo'
+        """
+
+        cursor.execute(sql, (email,))
+        usuario = cursor.fetchone()
+
+        cursor.close()
+
+        # Validação do usuário e da senha usando Hash (ou comparação direta se ainda não usar hash)
+        if usuario and (usuario["senha"] == senha or check_password_hash(usuario["senha"], senha)):
+            session["id_usuario"] = usuario["id_usuario"]
+            session["nome"] = usuario["nome"]
+            session["perfil"] = usuario["perfil"]
+
+            flash("Login realizado com sucesso!", "sucesso")
+            return redirect("/")
+        else:
+            flash("E-mail ou senha inválidos.", "erro")
+            return redirect("/login")
+
+    except Exception as erro:
+        flash(f"Erro ao realizar login: {erro}", "erro")
+        return redirect("/login")
+
+    finally:
+        # Garante o fechamento da conexão mesmo se ocorrer uma exceção
+        if conexao and conexao.is_connected():
+            conexao.close()
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("Você saiu do sistema.", "sucesso")
+    return redirect("/login")
