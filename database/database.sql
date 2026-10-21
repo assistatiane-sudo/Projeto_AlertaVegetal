@@ -80,8 +80,8 @@ CREATE TABLE usuario(
   );
   
   INSERT INTO usuario(nome, email, senha) VALUES
-  (" Ana Souza", "ana@gmail.com", "1254"),
-  ("Pedro Lima", "pedro@gmail.com", "5467");
+  (" Tatiane Assis", "TAssis@gmail.com", "1254"),
+  ("Beatriz Assis", "BeAssis@gmail.com", "5467");
   
   INSERT INTO fornecedor(nome, telefone, email, endereco) VALUES
   ("Horta Verde", "449897889", "hortaverde@gmail.com","Rua das Flores, 100"),
@@ -96,3 +96,5 @@ CREATE USER 'Alerta_user' @'localhost'IDENTIFIED BY '123456';
 GRANT ALL PRIVILEGES
 ON projeto_AlertaVegetal.*
 TO 'Alerta_user'@'localhost';
+
+flush PRIVILEGES;
