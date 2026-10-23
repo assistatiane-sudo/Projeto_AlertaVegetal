@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerta Vegetal</title>
+  <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_BUu09pUJawjiL5Yk26wlT3G3r8cFxEPNvKZy2S1-VA&s=10">
+</head>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Estilos Gerais */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #8da995;
+      margin: 0;
+      padding: 1rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Principal Container */
+    .aplicativo {
+      width: 100%;
+      max-width: 56rem;
+      background-color: #ffffff;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Cabeçalho e Navegação */
+    .cabecalho {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f3f4f6;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .cabecalho {
+        flex-direction: row;
+      }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .navegacao {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    /* Abas */
+    .aba {
+      padding: 0.5rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: #6b7280;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .aba.ativa {
+      color: #108140;
+      background-color: #f0fdf4;
+      border-bottom: 2px solid #108140;
+    }
+
+    /* Títulos e Seções */
+    .secao {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .titulo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #105e32;
+      margin: 0;
+    }
+
+    .subtitulo {
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    /* Tabela da Geladeira */
+    .geladeira {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #f3f4f6;
+      border-radius: 1rem;
+    }
+
+    .tabela {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .tabela th {
+      background-color: #f0fdf4;
+      color: #105e32;
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+    }
+
+    .tabela td {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    /* Botões */
+    .botao {
+      background-color: #22b563;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border-radius: 0.75rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .botao:hover {
+      background-color: #108140;
+    }
+
+    .botao-cancelar {
+      background-color: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* Formulário */
+    .formulario {
+      background-color: #f0fdf4;
+      padding: 1.5rem;
+      border-radius: 1.5rem;
+      max-width: 32rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .campo label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #105e32;
+      text-transform: uppercase;
+    }
+
+    .campo input, .campo select {
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid #d1d5db;
+      font-size: 0.875rem;
+    }
+
+    /* Calendário */
+    .calendario {
+      background-color: #ffffff;
+      border: 1px solid #f3f4f6;
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+    }
+
+    .grid-calendario {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.25rem;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+
+    /* Cartões e Impacto */
+    .cartao {
+      background-color: #f0fdf4;
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .progresso-circulo {
+      transition: stroke-dasharray 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Estrutura Principal -->
+  <div class="aplicativo">
+
+    <!-- Cabeçalho -->
+    <header class="cabecalho">
+      <div class="logo" onclick="trocarAba('geladeira')">
+        <div class="w-10 h-10 bg-emerald-700 text-white rounded-2xl flex items-center justify-center font-extrabold">🌱</div>
+        <div>
+          <div class="font-extrabold text-emerald-900 leading-none">ALERTA</div>
+          <div class="font-extrabold text-emerald-600 text-sm leading-none">VEGETAL</div>
+        </div>
+      </div>
+
+      <!-- Navegação das Abas -->
+      <nav class="navegacao">
+        <button id="btn-geladeira" class="aba ativa" onclick="trocarAba('geladeira')">Minha Geladeira</button>
+        <button id="btn-adicionar" class="aba" onclick="trocarAba('adicionar')">+ Adicionar</button>
+        <button id="btn-calendario" class="aba" onclick="trocarAba('calendario')">Calendário</button>
+        <button id="btn-impacto" class="aba" onclick="trocarAba('impacto')">Impacto</button>
+      </nav>
+    </header>
+
+    <!-- ABA 1: MINHA GELADEIRA -->
+    <main id="aba-geladeira">
+      <div class="secao">
+        <div class="p-2.5 bg-emerald-100 text-emerald-700 rounded-2xl">🥗</div>
+        <div>
+          <h1 class="titulo">Minha Geladeira</h1>
+          <p class="subtitulo">Acompanhe seus vegetais e evite desperdícios.</p>
+        </div>
+      </div>
+
+      <div class="geladeira">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Alimento</th>
+              <th>Categoria</th>
+              <th>Qtd</th>
+              <th>Validade</th>
+              <th>Status</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="listaGeladeira">
+            <!-- Gerado via JS -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- ABA 2: ADICIONAR ALIMENTO -->
+    <main id="aba-adicionar" class="hidden">
+      <div class="secao">
+        <div class="p-2.5 bg-emerald-100 text-emerald-700 rounded-2xl">➕</div>
+        <div>
+          <h1 class="titulo">Adicionar alimento</h1>
+          <p class="subtitulo">Cadastre um novo alimento na sua geladeira.</p>
+        </div>
+      </div>
+
+      <form id="formAlimento" onsubmit="salvarItem(event)" class="formulario">
+        <div class="campo">
+          <label>Nome do alimento</label>
+          <input type="text" id="nome" required placeholder="Ex.: Tomate">
+        </div>
+
+        <div class="campo">
+          <label>Categoria</label>
+          <select id="categoria" required>
+            <option value="">Selecione</option>
+            <option value="Verduras">Verduras</option>
+            <option value="Legumes">Legumes</option>
+            <option value="Frutas">Frutas</option>
+            <option value="Tubérculos">Tubérculos</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label>Quantidade</label>
+          <input type="text" id="quantidade" required placeholder="Ex.: 2 unidades">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="campo">
+            <label>Armazenamento</label>
+            <input type="date" id="dataArmazenamento" required>
+          </div>
+          <div class="campo">
+            <label>Validade</label>
+            <input type="date" id="dataValidade" required>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-2">
+          <button type="submit" class="botao flex-1">Salvar</button>
+          <button type="button" onclick="trocarAba('geladeira')" class="botao-cancelar flex-1">Cancelar</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- ABA 3: CALENDÁRIO -->
+    <main id="aba-calendario" class="hidden">
+      <div class="secao">
+        <div class="p-2.5 bg-emerald-100 text-emerald-700 rounded-2xl">📅</div>
+        <div>
+          <h1 class="titulo">Calendário de Validade</h1>
+          <p class="subtitulo">Veja os dias de consumo dos alimentos.</p>
+        </div>
+      </div>
+
+      <div class="calendario">
+        <div class="flex justify-between items-center mb-4">
+          <button onclick="mudarMes(-1)" class="font-bold px-2">‹</button>
+          <h2 id="mesAno" class="font-bold text-emerald-900">Outubro 2026</h2>
+          <button onclick="mudarMes(1)" class="font-bold px-2">›</button>
+        </div>
+
+        <div class="grid-calendario font-bold text-gray-400 mb-2">
+          <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+        </div>
+
+        <div id="diasCalendario" class="grid-calendario">
+          <!-- Dias do calendário -->
+        </div>
+
+        <div class="flex justify-center gap-4 mt-4 pt-3 border-t text-xs font-bold text-gray-600">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Validade Ok</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Em breve</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Vencido</span>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <h3 class="font-bold text-emerald-900 mb-3">Próximos vencimentos</h3>
+        <div id="listaProximos" class="flex flex-col gap-2"></div>
+      </div>
+    </main>
+
+    <!-- ABA 4: MEU IMPACTO -->
+    <main id="aba-impacto" class="hidden">
+      <div class="secao">
+        <div class="p-2.5 bg-emerald-100 text-emerald-700 rounded-2xl">📊</div>
+        <div>
+          <h1 class="titulo">Meu Impacto</h1>
+          <p class="subtitulo">Acompanhe suas conquistas ambientais!</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="cartao">
+          <div class="text-3xl font-extrabold text-emerald-800" id="numAproveitados">0</div>
+          <div class="font-bold text-gray-700 text-sm">Alimentos aproveitados!</div>
+        </div>
+
+        <div class="cartao items-start text-left gap-2">
+          <div class="font-bold text-emerald-800"><span id="valCo2">0</span> kg de CO₂ evitados</div>
+          <div class="font-bold text-emerald-800"><span id="valKg">0</span> kg de alimentos salvos</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white border rounded-2xl p-4 flex items-center gap-4">
+          <div class="relative w-16 h-16 flex items-center justify-center">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+              <path class="text-emerald-100" stroke-width="4" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="svgAproveitado" class="text-emerald-600 progresso-circulo" stroke-dasharray="0, 100" stroke-width="4" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <span id="pctAproveitado" class="absolute font-bold text-xs">0%</span>
+          </div>
+          <span class="font-bold text-emerald-900">Alimentos<br>Aproveitados</span>
+        </div>
+
+        <div class="bg-white border rounded-2xl p-4 flex items-center gap-4">
+          <div class="relative w-16 h-16 flex items-center justify-center">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+              <path class="text-emerald-100" stroke-width="4" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="svgDesperdicio" class="text-emerald-600 progresso-circulo" stroke-dasharray="0, 100" stroke-width="4" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <span id="pctDesperdicio" class="absolute font-bold text-xs">0%</span>
+          </div>
+          <span class="font-bold text-emerald-900">Desperdício<br>Evitado</span>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Lógica Javascript Reativa -->
+  <script>
+    let vegetais = [
+      { id: 1, nome: "Tomate", categoria: "Legumes", quantidade: "2 un", dataValidade: "2026-10-25" },
+      { id: 2, nome: "Alface", categoria: "Verduras", quantidade: "1 un", dataValidade: "2026-10-27" },
+      { id: 3, nome: "Cenoura", categoria: "Legumes", quantidade: "500g", dataValidade: "2026-11-02" }
+    ];
+
+    let totalAproveitados = 12;
+    let totalEstragados = 3;
+    let mesAtual = new Date(2026, 9, 1);
+
+    // Troca de Abas
+    function trocarAba(nome) {
+      document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
+      document.getElementById(`aba-${nome}`).classList.remove('hidden');
+
+      document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
+      document.getElementById(`btn-${nome}`).classList.add('ativa');
+
+      if (nome === 'calendario') carregarCalendario();
+      if (nome === 'impacto') carregarImpacto();
+    }
+
+    // Dias Restantes
+    function calcularDias(validadeStr) {
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const [a, m, d] = validadeStr.split('-');
+      const val = new Date(a, m - 1, d);
+      return Math.ceil((val - hoje) / (1000 * 60 * 60 * 24));
+    }
+
+    // Exibir Geladeira
+    function carregarGeladeira() {
+      const tbody = document.getElementById('listaGeladeira');
+      tbody.innerHTML = '';
+
+      if (vegetais.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-gray-400">Sua geladeira está vazia.</td></tr>`;
+        return;
+      }
+
+      vegetais.forEach(v => {
+        const dias = calcularDias(v.dataValidade);
+        let statusClass = 'bg-emerald-100 text-emerald-800';
+        let statusTexto = `Validade Ok (${dias}d)`;
+
+        if (dias < 0) {
+          statusClass = 'bg-rose-100 text-rose-800';
+          statusTexto = 'Vencido';
+        } else if (dias <= 3) {
+          statusClass = 'bg-amber-100 text-amber-800';
+          statusTexto = `Atenção (${dias}d)`;
+        }
+
+        const [a, m, d] = v.dataValidade.split('-');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="font-bold text-emerald-900">${v.nome}</td>
+          <td>${v.categoria}</td>
+          <td>${v.quantidade}</td>
+          <td>${d}/${m}/${a}</td>
+          <td><span class="px-2 py-1 rounded-full text-xs font-bold ${statusClass}">${statusTexto}</span></td>
+          <td class="text-center">
+            <button onclick="consumirItem(${v.id})" class="botao text-xs py-1 px-2">✓ Aproveitar</button>
+            <button onclick="excluirItem(${v.id})" class="text-gray-400 hover:text-rose-600 font-bold ml-2">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Ações do Alimento
+    function consumirItem(id) {
+      const item = vegetais.find(v => v.id === id);
+      if (item) {
+        const dias = calcularDias(item.dataValidade);
+        if (dias >= 0) totalAproveitados++;
+        else totalEstragados++;
+
+        vegetais = vegetais.filter(v => v.id !== id);
+        carregarGeladeira();
+        carregarImpacto();
+      }
+    }
+
+    function excluirItem(id) {
+      vegetais = vegetais.filter(v => v.id !== id);
+      carregarGeladeira();
+    }
+
+    // Formulário de Cadastro
+    function salvarItem(e) {
+      e.preventDefault();
+      const novo = {
+        id: Date.now(),
+        nome: document.getElementById('nome').value,
+        categoria: document.getElementById('categoria').value,
+        quantidade: document.getElementById('quantidade').value,
+        dataValidade: document.getElementById('dataValidade').value
+      };
+
+      vegetais.push(novo);
+      document.getElementById('formAlimento').reset();
+      carregarGeladeira();
+      trocarAba('geladeira');
+    }
+
+    // Calendário
+    function mudarMes(delta) {
+      mesAtual.setMonth(mesAtual.getMonth() + delta);
+      carregarCalendario();
+    }
+
+    function carregarCalendario() {
+      const grid = document.getElementById('diasCalendario');
+      grid.innerHTML = '';
+
+      const ano = mesAtual.getFullYear();
+      const mes = mesAtual.getMonth();
+
+      const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+      document.getElementById('mesAno').textContent = `${meses[mes]} ${ano}`;
+
+      const primeiroDia = new Date(ano, mes, 1).getDay();
+      const totalDias = new Date(ano, mes + 1, 0).getDate();
+      const offset = primeiroDia === 0 ? 6 : primeiroDia - 1;
+
+      for (let i = 0; i < offset; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let dia = 1; dia <= totalDias; dia++) {
+        const celula = document.createElement('div');
+        celula.className = "py-2 border border-gray-50 rounded-lg flex flex-col items-center justify-center";
+
+        const dataStr = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        const itens = vegetais.filter(v => v.dataValidade === dataStr);
+
+        let pino = '';
+        if (itens.length > 0) {
+          const dias = calcularDias(dataStr);
+          let cor = 'bg-emerald-500';
+          if (dias <= 0) cor = 'bg-rose-500';
+          else if (dias <= 3) cor = 'bg-amber-500';
+          pino = `<span class="w-2 h-2 rounded-full ${cor}"></span>`;
+        }
+
+        celula.innerHTML = `<span>${dia}</span>${pino}`;
+        grid.appendChild(celula);
+      }
+
+      carregarProximos();
+    }
+
+    function carregarProximos() {
+      const container = document.getElementById('listaProximos');
+      container.innerHTML = '';
+
+      const ordenados = [...vegetais].sort((a, b) => new Date(a.dataValidade) - new Date(b.dataValidade));
+
+      ordenados.forEach(v => {
+        const dias = calcularDias(v.dataValidade);
+        const [a, m, d] = v.dataValidade.split('-');
+
+        const div = document.createElement('div');
+        div.className = "bg-white p-3 rounded-xl border flex justify-between items-center text-sm";
+        div.innerHTML = `
+          <div>
+            <div class="font-bold text-emerald-900">${v.nome}</div>
+            <div class="text-xs text-gray-400">${d}/${m}/${a}</div>
+          </div>
+          <span class="px-2 py-1 rounded-lg text-xs font-bold ${dias <= 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+            ${dias <= 0 ? 'Vencido' : `${dias} dias`}
+          </span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // Impacto
+    function carregarImpacto() {
+      document.getElementById('numAproveitados').textContent = totalAproveitados;
+
+      const co2 = (totalAproveitados * 0.8).toFixed(1);
+      const kg = (totalAproveitados * 0.12).toFixed(1);
+
+      document.getElementById('valCo2').textContent = co2;
+      document.getElementById('valKg').textContent = kg;
+
+      const total = totalAproveitados + totalEstragados;
+      const pctAproveitada = total > 0 ? Math.round((totalAproveitados / total) * 100) : 100;
+      const pctDesperdicio = total > 0 ? Math.round(((total - totalEstragados) / total) * 100) : 100;
+
+      document.getElementById('pctAproveitado').textContent = `${pctAproveitada}%`;
+      document.getElementById('pctDesperdicio').textContent = `${pctDesperdicio}%`;
+
+      document.getElementById('svgAproveitado').setAttribute('stroke-dasharray', `${pctAproveitada}, 100`);
+      document.getElementById('svgDesperdicio').setAttribute('stroke-dasharray', `${pctDesperdicio}, 100`);
+    }
+
+    window.onload = function() {
+      const hoje = new Date().toISOString().split('T')[0];
+      document.getElementById('dataArmazenamento').value = hoje;
+      carregarGeladeira();
+      carregarImpacto();
+    };
+  </script>
+</body>
+</html>

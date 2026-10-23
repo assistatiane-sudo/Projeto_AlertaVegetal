@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerta Vegetal - Gerenciador de Frescor & Validade</title>
+   <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_BUu09pUJawjiL5Yk26wlT3G3r8cFxEPNvKZy2S1-VA&s=10">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              green: '#60a917',
+              darkGreen: '#2D7600',
+              lightGreen: '#d5e8d4',
+              borderGreen: '#82b366',
+              textGreen: '#006600',
+              critRedBg: '#f8cecc',
+              critRedBorder: '#b85450',
+              critRedText: '#da0b0b',
+              safeBlueBg: '#dae8fc',
+              safeBlueBorder: '#6c8ebf',
+              safeBlueText: '#090fb3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<script>
+  function trocarAba(nome) {
+    document.querySelectorAll('main[id^="aba-"]').forEach(tela => {
+      tela.classList.add('hidden');
+    });
+
+    document.getElementById('aba-' + nome).classList.remove('hidden');
+
+    document.querySelectorAll('.aba').forEach(botao => {
+      botao.classList.remove('ativa');
+    });
+
+    const indice = {
+      geladeira: 0,
+      calendario: 1,
+      impacto: 2
+    };
+
+    document.querySelectorAll('.aba')[indice[nome]]
+      .classList.add('ativa');
+  }
+</script>
+<body class="bg-gray-100 font-sans text-gray-800 min-h-screen p-3 md:p-6">
+
+  <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+    
+    <!-- HEADER -->
+    <header class="flex flex-col sm:flex-row justify-between items-center p-4 md:p-6 border-b border-gray-200 bg-white gap-4">
+        
+<nav class="navegacao">
+  <button class="aba ativa" onclick="trocarAba('geladeira')">
+    Minha Geladeira
+  </button>
+  <main id="aba-geladeira">
+  <!-- Sua tabela de vegetais fica aqui -->
+</main>
+<main id="aba-calendario" class="hidden">
+  <h2>Calendário de Validade</h2>
+  <p>Aqui ficará o calendário dos seus vegetais.</p>
+</main>
+<main id="aba-impacto" class="hidden">
+  <h2>Meu Impacto</h2>
+  <p>Aqui ficarão os indicadores de alimentos aproveitados
+  e desperdício evitado.</p>
+</main>
+
+  <button class="aba" onclick="trocarAba('calendario')">
+    Calendário
+  </button>
+
+  <button class="aba" onclick="trocarAba('impacto')">
+    Impacto
+  </button>
+</nav>
+
+<style>
+  .navegacao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .aba {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: bold;
+  }
+
+  .aba.ativa {
+    background: #108140;
+    color: white;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+
+      <!-- Logo Container -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-[#C2D952] rounded-full flex items-center justify-center text-white text-2xl shadow-sm">
+          🌱
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold text-brand-textGreen leading-tight">ALERTA VEGETAL</h1>
+          <p class="text-xs md:text-sm text-gray-600 font-medium">Gerenciador de Frescor & Validade</p>
+        </div>
+      </div>
+
+      <!-- Navigation & User Actions -->
+      <div class="flex items-center gap-3 md:gap-4 w-full sm:w-auto justify-between sm:justify-end">
+        <button id="btnViewToggle" onclick="toggleMainView()" class="btn-nav flex items-center gap-2 bg-brand-lightGreen border border-brand-borderGreen text-[#277230] px-4 py-2 rounded-lg font-bold text-sm hover:bg-green-200 transition-all shadow-sm">
+          <i class="fa-solid fa-list-check"></i>
+          <span id="btnViewText">Meus Vegetais</span>
+        </button>
+
+        <div class="w-11 h-11 bg-brand-lightGreen border border-brand-borderGreen rounded-full flex items-center justify-center text-[#295b2a] font-bold text-lg shadow-sm cursor-pointer hover:opacity-90" title="Perfil do Usuário">
+          <i class="fa-solid fa-user"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="p-4 md:p-6">
+      
+      <!-- RESUMO / METRICAS (DASHBOARD CARDS) -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-6">
+        
+        <!-- CARD 1: Atenção Crítica -->
+        <div class="bg-brand-critRedBg border border-brand-critRedBorder rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <h2 class="font-bold text-red-600 text-base md:text-lg">ATENÇÃO CRÍTICA</h2>
+              <p class="text-xs text-gray-700 font-medium mt-1">Consumir hoje ou em até 2 dias</p>
+            </div>
+            <div id="countCritico" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-brand-critRedText shadow-sm border border-red-200">
+              0
+            </div>
+          </div>
+          <div id="statusCriticoMsg" class="mt-4 bg-white/80 backdrop-blur-sm border border-dashed border-red-300 rounded-lg p-2.5 text-center text-xs italic text-gray-700">
+            Nenhum vegetal está em estado crítico
+          </div>
+        </div>
+
+        <!-- CARD 2: Consumir em Breve -->
+        <div class="bg-brand-lightGreen border border-brand-borderGreen rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <h2 class="font-bold text-brand-textGreen text-base md:text-lg">CONSUMIR EM BREVE</h2>
+              <p class="text-xs text-gray-700 font-medium mt-1">Validade de 3 a 5 dias</p>
+            </div>
+            <div id="countAlerta" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-[#006e1b] shadow-sm border border-green-200">
+              0
+            </div>
+          </div>
+          <div id="statusAlertaMsg" class="mt-4 bg-white/80 backdrop-blur-sm border border-dashed border-green-300 rounded-lg p-2.5 text-center text-xs italic text-gray-700">
+            Nenhum vegetal está nesta faixa
+          </div>
+        </div>
+
+        <!-- CARD 3: Fresco & Seguro -->
+        <div class="bg-brand-safeBlueBg border border-brand-safeBlueBorder rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <h2 class="font-bold text-brand-safeBlueText text-base md:text-lg">FRESCO &amp; SEGURO</h2>
+              <p class="text-xs text-gray-700 font-medium mt-1">Mais de 5 dias de validade</p>
+            </div>
+            <div id="countSeguro" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-brand-safeBlueText shadow-sm border border-blue-200">
+              0
+            </div>
+          </div>
+          <div id="statusSeguroMsg" class="mt-4 bg-white/80 backdrop-blur-sm border border-dashed border-blue-300 rounded-lg p-2.5 text-center text-xs italic text-gray-700">
+            Nenhum vegetal cadastrado
+          </div>
+        </div>
+
+      </section>
+
+      <!-- BARRA DE AÇÕES (BUSCA + BOTÃO CADASTRAR) -->
+      <section class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 border border-gray-200 rounded-xl mb-6 shadow-sm">
+        <div class="relative w-full sm:w-80">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input 
+            type="text" 
+            id="searchInput" 
+            oninput="renderVegetables()"
+            placeholder="Buscar vegetal..." 
+            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm transition-all"
+          >
+        </div>
+
+        <button 
+          onclick="openModal()" 
+          class="w-full sm:w-auto bg-brand-green border border-brand-darkGreen hover:bg-green-600 text-white font-bold py-2.5 px-5 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all transform active:scale-95 text-sm"
+        >
+          <i class="fa-solid fa-plus"></i> CADASTRAR VEGETAL
+        </button>
+      </section>
+
+      <!-- TABELA / LISTA "MEUS VEGETAIS" -->
+      <section id="vegetablesListSection" class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+          <h2 class="font-bold text-gray-700 text-lg flex items-center gap-2">
+            <i class="fa-solid fa-carrot text-green-600"></i> Meus Vegetais Cadastrados
+          </h2>
+          <span id="totalItemsBadge" class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+            0 itens
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-gray-600">
+            <thead class="bg-gray-100 text-gray-700 uppercase text-xs border-b border-gray-200">
+              <tr>
+                <th scope="col" class="py-3.5 px-4 font-semibold">Vegetal</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold">Data Compra</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold">Data Validade</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center">Qtd.</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center">Estado</th>
+                <th scope="col" class="py-3.5 px-4 font-semibold text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="vegetableTableBody" class="divide-y divide-gray-200">
+              <!-- Conteúdo Dinâmico Gerado via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyState" class="hidden text-center py-12 px-4">
+          <div class="text-4xl text-gray-300 mb-3">🥦</div>
+          <p class="text-gray-500 font-medium">Nenhum vegetal encontrado.</p>
+          <p class="text-xs text-gray-400 mt-1">Cadastre novos itens para começar a monitorar a validade!</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DE CADASTRO / EDIÇÃO DE VEGETAL -->
+  <div id="vegetableModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border border-gray-200 overflow-hidden transform transition-all">
+      
+      <!-- Modal Header -->
+      <div class="bg-green-50 px-6 py-4 border-b border-green-100 flex justify-between items-center">
+        <h3 id="modalTitle" class="font-bold text-green-900 text-lg">Cadastrar Novo Vegetal</h3>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">
+          &times;
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="vegetableForm" onsubmit="saveVegetable(event)" class="p-6 space-y-4">
+        <input type="hidden" id="vegetableId">
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegName">Nome do Vegetal</label>
+          <input 
+            type="text" 
+            id="vegName" 
+            required 
+            placeholder="Ex: Tomate, Alface, Cenoura..." 
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegBuyDate">Data de Compra</label>
+            <input 
+              type="date" 
+              id="vegBuyDate" 
+              required 
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+            >
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegExpDate">Data de Validade</label>
+            <input 
+              type="date" 
+              id="vegExpDate" 
+              required 
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegQty">Quantidade / Unidades</label>
+          <input 
+            type="number" 
+            id="vegQty" 
+            min="1" 
+            value="1" 
+            required 
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+          >
+        </div>
+
+        
+
+        <!-- Modal Footer -->
+        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+          <button 
+            type="button" 
+            onclick="closeModal()" 
+            class="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-100 font-medium transition-colors"
+          >
+            Cancelar
+          </button>
+          <button 
+            type="submit" 
+            class="px-5 py-2 bg-brand-green border border-brand-darkGreen text-white text-sm rounded-lg font-bold hover:bg-green-600 transition-colors shadow-sm"
+          >
+            Salvar
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APP LOGIC -->
+  <script>
+    
+    // Base de Dados Inicial (Exemplo)
+    let vegetables = [
+      {
+        id: '1',
+        name: 'Alface Crespa',
+        buyDate: getRelativeDate(-2),
+        expDate: getRelativeDate(1), // Faltam 1 dia -> Crítico
+        quantity: 2
+      },
+      {
+        id: '2',
+        name: 'Tomate Italiano',
+        buyDate: getRelativeDate(-3),
+        expDate: getRelativeDate(4), // Faltam 4 dias -> Consumir em breve
+        quantity: 6
+      },
+      {
+        id: '3',
+        name: 'Cenoura Orgânica',
+        buyDate: getRelativeDate(-1),
+        expDate: getRelativeDate(10), // Faltam 10 dias -> Fresco & Seguro
+        quantity: 1
+      }
+    ];
+
+    // Helper para gerar datas relativas (em dias)
+    function getRelativeDate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return d.toISOString().split('T')[0];
+    }
+
+    // Calcula o número de dias restantes até a validade
+    function getDaysToExpiration(expDateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const expDate = new Date(expDateStr + 'T00:00:00');
+      const diffTime = expDate - today;
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    // Retorna a categoria/estado com base nos dias restantes
+    function calculateStatus(expDateStr) {
+      const days = getDaysToExpiration(expDateStr);
+      if (days <= 2) {
+        return {
+          key: 'critico',
+          label: 'Atenção Crítica',
+          badgeClass: 'bg-red-100 text-red-700 border-red-300',
+          icon: 'fa-triangle-exclamation'
+        };
+      } else if (days >= 3 && days <= 5) {
+        return {
+          key: 'alerta',
+          label: 'Consumir em Breve',
+          badgeClass: 'bg-green-100 text-green-800 border-green-300',
+          icon: 'fa-clock'
+        };
+      } else {
+        return {
+          key: 'seguro',
+          label: 'Fresco & Seguro',
+          badgeClass: 'bg-blue-100 text-blue-800 border-blue-300',
+          icon: 'fa-shield-halved'
+        };
+      }
+    }
+
+    // Formatação de data BR
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // Renderização dos Vegetais e Atualização do Dashboard
+    function renderVegetables() {
+      const tbody = document.getElementById('vegetableTableBody');
+      const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+      const emptyState = document.getElementById('emptyState');
+      
+      tbody.innerHTML = '';
+
+      // Filtragem
+      const filtered = vegetables.filter(item => 
+        item.name.toLowerCase().includes(searchVal)
+      );
+
+      // Atualiza Badge de Total
+      document.getElementById('totalItemsBadge').innerText = `${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'}`;
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        
+        filtered.forEach(item => {
+          const status = calculateStatus(item.expDate);
+          const daysLeft = getDaysToExpiration(item.expDate);
+          let daysLabel = daysLeft < 0 ? 'Vencido' : daysLeft === 0 ? 'Vence Hoje' : `${daysLeft} dias rest.`;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-50 transition-colors';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-semibold text-gray-900">${item.name}</td>
+            <td class="py-3 px-4">${formatDateBR(item.buyDate)}</td>
+            <td class="py-3 px-4">
+              <div>${formatDateBR(item.expDate)}</div>
+              <span class="text-[11px] text-gray-500 font-normal">(${daysLabel})</span>
+            </td>
+            <td class="py-3 px-4 text-center font-bold">${item.quantity}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${status.badgeClass}">
+                <i class="fa-solid ${status.icon}"></i> ${status.label}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <div class="flex items-center justify-center gap-2">
+                <button onclick="editVegetable('${item.id}')" class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-all" title="Editar">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button onclick="deleteVegetable('${item.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded hover:bg-red-50 transition-all" title="Excluir">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      updateDashboardCounters();
+    }
+
+    // Atualiza os Contadores e Mensagens dos Cards de Resumo
+    function updateDashboardCounters() {
+      let countCritico = 0;
+      let countAlerta = 0;
+      let countSeguro = 0;
+
+      vegetables.forEach(item => {
+        const st = calculateStatus(item.expDate).key;
+        if (st === 'critico') countCritico++;
+        else if (st === 'alerta') countAlerta++;
+        else if (st === 'seguro') countSeguro++;
+      });
+
+      document.getElementById('countCritico').innerText = countCritico;
+      document.getElementById('countAlerta').innerText = countAlerta;
+      document.getElementById('countSeguro').innerText = countSeguro;
+
+      // Mensagens Dinâmicas nos Cards
+      document.getElementById('statusCriticoMsg').innerText = countCritico > 0 
+        ? `${countCritico} ${countCritico === 1 ? 'vegetal precisa' : 'vegetais precisam'} de consumo urgente!`
+        : 'Nenhum vegetal está em estado crítico';
+
+      document.getElementById('statusAlertaMsg').innerText = countAlerta > 0
+        ? `${countAlerta} ${countAlerta === 1 ? 'vegetal próximo' : 'vegetais próximos'} do vencimento`
+        : 'Nenhum vegetal está nesta faixa';
+
+      document.getElementById('statusSeguroMsg').innerText = countSeguro > 0
+        ? `${countSeguro} ${countSeguro === 1 ? 'vegetal com' : 'vegetais com'} prazo confortável`
+        : 'Nenhum vegetal cadastrado';
+    }
+
+    // Controle do Modal (Abrir/Fechar)
+    function openModal(isEdit = false) {
+      document.getElementById('vegetableModal').classList.remove('hidden');
+      if (!isEdit) {
+        document.getElementById('modalTitle').innerText = 'Cadastrar Novo Vegetal';
+        document.getElementById('vegetableForm').reset();
+        document.getElementById('vegetableId').value = '';
+        // Preenche com a data de hoje como padrão
+        document.getElementById('vegBuyDate').value = getRelativeDate(0);
+        document.getElementById('vegExpDate').value = getRelativeDate(5);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('vegetableModal').classList.add('hidden');
+    }
+
+    // Cadastrar / Salvar Vegetal
+    function saveVegetable(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('vegetableId').value;
+      const name = document.getElementById('vegName').value.trim();
+      const buyDate = document.getElementById('vegBuyDate').value;
+      const expDate = document.getElementById('vegExpDate').value;
+      const quantity = parseInt(document.getElementById('vegQty').value) || 1;
+
+      if (id) {
+        // Edição
+        const index = vegetables.findIndex(item => item.id === id);
+        if (index !== -1) {
+          vegetables[index] = { id, name, buyDate, expDate, quantity };
+        }
+      } else {
+        // Novo Cadastro
+        const newItem = {
+          id: Date.now().toString(),
+          name,
+          buyDate,
+          expDate,
+          quantity
+        };
+        vegetables.push(newItem);
+      }
+
+      closeModal();
+      renderVegetables();
+    }
+
+    // Editar Vegetal
+    function editVegetable(id) {
+      const item = vegetables.find(v => v.id === id);
+      if (!item) return;
+
+      document.getElementById('vegetableId').value = item.id;
+      document.getElementById('vegName').value = item.name;
+      document.getElementById('vegBuyDate').value = item.buyDate;
+      document.getElementById('vegExpDate').value = item.expDate;
+      document.getElementById('vegQty').value = item.quantity;
+
+      document.getElementById('modalTitle').innerText = 'Editar Vegetal';
+      openModal(true);
+    }
+
+    // Excluir Vegetal
+    function deleteVegetable(id) {
+      vegetables = vegetables.filter(item => item.id !== id);
+      renderVegetables();
+    }
+
+    // Alternar Visualização / Scroll para Tabela
+    function toggleMainView() {
+      const section = document.getElementById('vegetablesListSection');
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Inicialização ao carregar a página
+    window.onload = function() {
+      renderVegetables();
+    };
+  </script>
+</body>
+</html>

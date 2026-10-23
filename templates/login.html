@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Alerta Vegetal</title>
+     <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_BUu09pUJawjiL5Yk26wlT3G3r8cFxEPNvKZy2S1-VA&s=10">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -126,6 +127,11 @@
 
     <main class="login-container">
         <h2>LOGIN</h2>
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p class="alert {{ categoria }}">{{ mensagem }}</p>
+            {% endfor %}
+        {% endwith %}
 
         <!-- Exibição de mensagens flash do Flask -->
        
