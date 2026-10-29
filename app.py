@@ -11,7 +11,8 @@ from flask import (
     redirect,
     session,
     flash,
-    url_for
+    url_for,
+    jsonify
 )
 
 from config import DB_CONFIG
@@ -499,6 +500,182 @@ def logout():
 # =====================================================
 # INICIAR A APLICAÇÃO
 # =====================================================
+
+
+# =====================================================
+# API JSON PARA O PAINEL HTML
+# =====================================================
+def api_exigir_login():
+    if "id_usuario" not in session:
+        return jsonify({"erro": "Faça login novamente."}), 401
+    return None
+
+
+@app.route("/api/vegetais", methods=["GET"])
+def api_listar_vegetais():
+    bloqueio = api_exigir_login()
+    if bloqueio:
+        return bloqueio
+
+    try:
+        registros = consultar_todos("""
+            SELECT id_vegetal, nome, data_compra, data_validade,
+                   quantidade, estado
+            FROM vegetais
+            WHERE quantidade > 0
+            ORDER BY data_validade ASC
+        """)
+
+        resultado = []
+        for item in registros:
+            resultado.append({
+                "id": item["id_vegetal"],
+                "nome": item["nome"],
+                "dataCompra": item["data_compra"].isoformat() if item["data_compra"] else "",
+                "dataValidade": item["data_validade"].isoformat() if item["data_validade"] else "",
+                "quantidade": item["quantidade"],
+                "estado": item["estado"] or "Bom"
+            })
+        return jsonify(resultado)
+    except Error as erro:
+        print("Erro na API ao listar vegetais:", erro)
+        return jsonify({"erro": "Não foi possível consultar o banco de dados."}), 500
+
+
+@app.route("/api/vegetais", methods=["POST"])
+def api_cadastrar_vegetal():
+    bloqueio = api_exigir_login()
+    if bloqueio:
+        return bloqueio
+
+    dados = request.get_json(silent=True) or {}
+    nome = str(dados.get("nome", "")).strip()
+    data_compra = dados.get("dataCompra") or None
+    data_validade = dados.get("dataValidade") or None
+    estado = str(dados.get("estado", "Bom")).strip() or "Bom"
+
+    try:
+        quantidade = int(dados.get("quantidade", 0))
+        if not nome or quantidade <= 0:
+            return jsonify({"erro": "Informe nome e quantidade maior que zero."}), 400
+
+        executar("""
+            INSERT INTO vegetais (nome, data_compra, data_validade, quantidade, estado)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (nome, data_compra, data_validade, quantidade, estado))
+        return jsonify({"mensagem": "Vegetal cadastrado com sucesso!"}), 201
+    except (ValueError, TypeError):
+        return jsonify({"erro": "A quantidade precisa ser um número inteiro válido."}), 400
+    except Error as erro:
+        print("Erro na API ao cadastrar vegetal:", erro)
+        return jsonify({"erro": "Não foi possível cadastrar o vegetal."}), 500
+
+
+@app.route("/api/vegetais/<int:id_vegetal>", methods=["PUT"])
+def api_editar_vegetal(id_vegetal):
+    bloqueio = api_exigir_login()
+    if bloqueio:
+        return bloqueio
+
+    dados = request.get_json(silent=True) or {}
+    nome = str(dados.get("nome", "")).strip()
+    data_compra = dados.get("dataCompra") or None
+    data_validade = dados.get("dataValidade") or None
+    estado = str(dados.get("estado", "Bom")).strip() or "Bom"
+
+    try:
+        quantidade = int(dados.get("quantidade", 0))
+        if not nome or quantidade < 0:
+            return jsonify({"erro": "Informe nome e quantidade igual ou maior que zero."}), 400
+
+        existente = consultar_um("SELECT id_vegetal FROM vegetais WHERE id_vegetal = %s", (id_vegetal,))
+        if not existente:
+            return jsonify({"erro": "Vegetal não encontrado."}), 404
+
+        executar("""
+            UPDATE vegetais
+            SET nome = %s, data_compra = %s, data_validade = %s,
+                quantidade = %s, estado = %s
+            WHERE id_vegetal = %s
+        """, (nome, data_compra, data_validade, quantidade, estado, id_vegetal))
+        return jsonify({"mensagem": "Vegetal atualizado com sucesso!"})
+    except (ValueError, TypeError):
+        return jsonify({"erro": "A quantidade precisa ser um número inteiro válido."}), 400
+    except Error as erro:
+        print("Erro na API ao editar vegetal:", erro)
+        return jsonify({"erro": "Não foi possível atualizar o vegetal."}), 500
+
+
+@app.route("/api/vegetais/<int:id_vegetal>", methods=["DELETE"])
+def api_excluir_vegetal(id_vegetal):
+    bloqueio = api_exigir_login()
+    if bloqueio:
+        return bloqueio
+
+    try:
+        vegetal = consultar_um("SELECT id_vegetal FROM vegetais WHERE id_vegetal = %s", (id_vegetal,))
+        if not vegetal:
+            return jsonify({"erro": "Vegetal não encontrado."}), 404
+
+        ligado = consultar_um(
+            "SELECT id_desperdicio FROM desperdicios WHERE id_vegetal = %s LIMIT 1",
+            (id_vegetal,)
+        )
+        if ligado:
+            executar("UPDATE vegetais SET quantidade = 0, estado = 'Removido' WHERE id_vegetal = %s", (id_vegetal,))
+        else:
+            executar("DELETE FROM vegetais WHERE id_vegetal = %s", (id_vegetal,))
+        return jsonify({"mensagem": "Vegetal removido da geladeira."})
+    except Error as erro:
+        print("Erro na API ao excluir vegetal:", erro)
+        return jsonify({"erro": "Não foi possível remover o vegetal."}), 500
+
+
+@app.route("/api/vegetais/<int:id_vegetal>/aproveitar", methods=["POST"])
+def api_aproveitar_vegetal(id_vegetal):
+    bloqueio = api_exigir_login()
+    if bloqueio:
+        return bloqueio
+
+    conexao = None
+    cursor = None
+    try:
+        conexao = obter_conexao()
+        cursor = conexao.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM vegetais WHERE id_vegetal = %s", (id_vegetal,))
+        vegetal = cursor.fetchone()
+
+        if not vegetal:
+            return jsonify({"erro": "Vegetal não encontrado."}), 404
+        if not vegetal["quantidade"] or vegetal["quantidade"] <= 0:
+            return jsonify({"erro": "Não há quantidade disponível desse vegetal."}), 400
+        if vegetal["data_validade"] is None:
+            return jsonify({"erro": "Cadastre a data de validade antes de continuar."}), 400
+
+        if vegetal["data_validade"] >= date.today():
+            cursor.execute("UPDATE vegetais SET quantidade = 0, estado = 'Aproveitado' WHERE id_vegetal = %s", (id_vegetal,))
+            mensagem = "Vegetal marcado como aproveitado!"
+        else:
+            cursor.execute("""
+                INSERT INTO desperdicios (id_vegetal, motivo, quantidade_perdida, data_perda)
+                VALUES (%s, %s, %s, %s)
+            """, (id_vegetal, "Passou da validade", vegetal["quantidade"], date.today()))
+            cursor.execute("UPDATE vegetais SET quantidade = 0, estado = 'Estragado' WHERE id_vegetal = %s", (id_vegetal,))
+            mensagem = "Vegetal vencido registrado como desperdício."
+
+        conexao.commit()
+        return jsonify({"mensagem": mensagem})
+    except Error as erro:
+        if conexao is not None and conexao.is_connected():
+            conexao.rollback()
+        print("Erro na API ao aproveitar vegetal:", erro)
+        return jsonify({"erro": "Não foi possível processar o vegetal."}), 500
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conexao is not None and conexao.is_connected():
+            conexao.close()
+
 
 if __name__ == "__main__":
     app.run(debug=True)
