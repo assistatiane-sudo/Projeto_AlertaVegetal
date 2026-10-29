@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerta Vegetal - Calendário de Validade</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f4f7f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background-color: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    /* Cabeçalho */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background-color: #8cc63f;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .logo-title {
+      font-weight: bold;
+      color: #2c3e50;
+      font-size: 14px;
+      line-height: 1.1;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #7f8c8d;
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+
+    .nav-links a.active {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      font-weight: bold;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background-color: #e0e0e0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #616161;
+      font-size: 14px;
+    }
+
+    /* Seção do Calendário */
+    .section-header {
+      margin-bottom: 15px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      color: #333;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .calendar-card {
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .calendar-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .calendar-nav button {
+      background: none;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .day-name {
+      font-size: 10px;
+      color: #aaa;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .day-number {
+      font-size: 11px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #444;
+    }
+
+    .day-number.empty {
+      visibility: hidden;
+    }
+
+    /* Cores de alerta nos dias */
+    .day-number.status-critical {
+      background-color: #f8d7da;
+      color: #721c24;
+      font-weight: bold;
+    }
+
+    .day-number.status-warning {
+      background-color: #d4edda;
+      color: #155724;
+      font-weight: bold;
+    }
+
+    .day-number.status-safe {
+      background-color: #cce5ff;
+      color: #004085;
+      font-weight: bold;
+    }
+
+    /* Legenda */
+    .legend {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #eee;
+      font-size: 9px;
+      color: #666;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dot.critical { background-color: #f8d7da; border: 1px solid #721c24; }
+    .dot.warning { background-color: #d4edda; border: 1px solid #155724; }
+    .dot.safe { background-color: #cce5ff; border: 1px solid #004085; }
+
+    /* Lista de Próximos Vencimentos */
+    .upcoming-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f9f9f9;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #f0f0f0;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-icon {
+      font-size: 22px;
+    }
+
+    .item-details h4 {
+      font-size: 12px;
+      color: #333;
+      margin-bottom: 2px;
+    }
+
+    .item-details span {
+      font-size: 10px;
+      color: #888;
+    }
+
+    .badge-days {
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .badge-red {
+      background-color: #fde8e8;
+      color: #e53935;
+    }
+
+    .badge-yellow {
+      background-color: #fff8e1;
+      color: #f57c00;
+    }
+
+    .badge-blue {
+      background-color: #e3f2fd;
+      color: #1e88e5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Cabeçalho de Navegação -->
+    <header>
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <div class="logo-title">
+          ALERTA<br>VEGETAL
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="index.html">Minha Geladeira</a>
+        <a href="#" class="active">Calendário</a>
+      </div>
+      <div class="user-avatar">
+        <i class="fa-solid fa-user"></i>
+      </div>
+    </header>
+
+    <!-- Título da Seção -->
+    <div class="section-header">
+      <h2 class="section-title">Calendário de Validade</h2>
+      <p class="section-subtitle">Veja em quais dias os seus alimentos precisam ser consumidos.</p>
+    </div>
+
+    <!-- Card do Calendário -->
+    <div class="calendar-card">
+      <div class="calendar-nav">
+        <button><i class="fa-solid fa-chevron-left"></i></button>
+        <span>Outubro 2026</span>
+        <button><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+
+      <div class="calendar-grid">
+        <!-- Dias da semana -->
+        <div class="day-name">Seg</div>
+        <div class="day-name">Ter</div>
+        <div class="day-name">Qua</div>
+        <div class="day-name">Qui</div>
+        <div class="day-name">Sex</div>
+        <div class="day-name">Sáb</div>
+        <div class="day-name">Dom</div>
+
+        <!-- Dias do mês -->
+        <div class="day-number empty"></div>
+        <div class="day-number empty"></div>
+        <div class="day-number empty"></div>
+        <div class="day-number">1</div>
+        <div class="day-number">2</div>
+        <div class="day-number">3</div>
+        <div class="day-number">4</div>
+
+        <div class="day-number">5</div>
+        <div class="day-number">6</div>
+        <div class="day-number">7</div>
+        <div class="day-number">8</div>
+        <div class="day-number">9</div>
+        <div class="day-number">10</div>
+        <div class="day-number">11</div>
+
+        <div class="day-number">12</div>
+        <div class="day-number">13</div>
+        <div class="day-number">14</div>
+        <div class="day-number">15</div>
+        <div class="day-number">16</div>
+        <div class="day-number">17</div>
+        <div class="day-number">18</div>
+
+        <div class="day-number">19</div>
+        <div class="day-number">20</div>
+        <div class="day-number">21</div>
+        <div class="day-number">22</div>
+        <div class="day-number">23</div>
+        <div class="day-number">24</div>
+        <div class="day-number">25</div>
+
+        <div class="day-number">26</div>
+        <div class="day-number">27</div>
+        <div class="day-number">28</div>
+        <div class="day-number">29</div>
+        <!-- Dias com destaques baseados nos itens do seu sistema -->
+        <div class="day-number status-critical">30</div>
+        <div class="day-number">31</div>
+        <div class="day-number empty"></div>
+      </div>
+
+      <!-- Legenda do Calendário -->
+      <div class="legend">
+        <div class="legend-item">
+          <span class="dot critical"></span> Atenção crítica
+        </div>
+        <div class="legend-item">
+          <span class="dot warning"></span> Consumir em breve
+        </div>
+        <div class="legend-item">
+          <span class="dot safe"></span> Fresco / Seguro
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de Próximos Vencimentos -->
+    <div class="upcoming-title">Próximos vencimentos</div>
+    
+    <div class="item-list">
+      <!-- Tomate -->
+      <div class="item-card">
+        <div class="item-info">
+          <span class="item-icon">🍅</span>
+          <div class="item-details">
+            <h4>Tomate</h4>
+            <span>29/10/2026</span>
+          </div>
+        </div>
+        <span class="badge-days badge-red">2 dias</span>
+      </div>
+
+      <!-- Alface -->
+      <div class="item-card">
+        <div class="item-info">
+          <span class="item-icon">🥬</span>
+          <div class="item-details">
+            <h4>Alface</h4>
+            <span>30/10/2026</span>
+          </div>
+        </div>
+        <span class="badge-days badge-yellow">4 dias</span>
+      </div>
+
+      <!-- Cenoura -->
+      <div class="item-card">
+        <div class="item-info">
+          <span class="item-icon">🥕</span>
+          <div class="item-details">
+            <h4>Cenoura</h4>
+            <span>31/10/2026</span>
+          </div>
+        </div>
+        <span class="badge-days badge-blue">9 dias</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
+
