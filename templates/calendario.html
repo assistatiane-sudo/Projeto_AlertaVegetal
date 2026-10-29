@@ -1,350 +1,433 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alerta Vegetal - Calendário de Validade</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#22c55e',
-                            600: '#16a34a',
-                            700: '#15803d',
-                            800: '#166534',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #f3f4f6;
-            font-family: 'Inter', sans-serif;
-        }
-        .calendar-day-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerta Vegetal - Calendário de Validade</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f4f7f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background-color: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    /* Cabeçalho */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background-color: #8cc63f;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .logo-title {
+      font-weight: bold;
+      color: #2c3e50;
+      font-size: 14px;
+      line-height: 1.1;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #7f8c8d;
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+
+    .nav-links a.active {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      font-weight: bold;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background-color: #e0e0e0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #616161;
+      font-size: 14px;
+    }
+
+    /* Seção do Calendário */
+    .section-header {
+      margin-bottom: 15px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      color: #333;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .calendar-card {
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .calendar-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .calendar-nav button {
+      background: none;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .day-name {
+      font-size: 10px;
+      color: #aaa;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .day-number {
+      font-size: 11px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #444;
+    }
+
+    .day-number.empty {
+      visibility: hidden;
+    }
+
+    /* Cores de alerta nos dias */
+    .day-number.status-critical {
+      background-color: #f8d7da;
+      color: #721c24;
+      font-weight: bold;
+    }
+
+    .day-number.status-warning {
+      background-color: #d4edda;
+      color: #155724;
+      font-weight: bold;
+    }
+
+    .day-number.status-safe {
+      background-color: #cce5ff;
+      color: #004085;
+      font-weight: bold;
+    }
+
+    /* Legenda */
+    .legend {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #eee;
+      font-size: 9px;
+      color: #666;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dot.critical { background-color: #f8d7da; border: 1px solid #721c24; }
+    .dot.warning { background-color: #d4edda; border: 1px solid #155724; }
+    .dot.safe { background-color: #cce5ff; border: 1px solid #004085; }
+
+    /* Lista de Próximos Vencimentos */
+    .upcoming-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f9f9f9;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #f0f0f0;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-icon {
+      font-size: 22px;
+    }
+
+    .item-details h4 {
+      font-size: 12px;
+      color: #333;
+      margin-bottom: 2px;
+    }
+
+    .item-details span {
+      font-size: 10px;
+      color: #888;
+    }
+
+    .badge-days {
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .badge-red {
+      background-color: #fde8e8;
+      color: #e53935;
+    }
+
+    .badge-yellow {
+      background-color: #fff8e1;
+      color: #f57c00;
+    }
+
+    .badge-blue {
+      background-color: #e3f2fd;
+      color: #1e88e5;
+    }
+  </style>
 </head>
-<body class="min-h-screen text-gray-800 flex flex-col items-center p-2 sm:p-4 md:p-6">
+<body>
 
-    <!-- Container Principal do App -->
-    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 my-auto">
-        
-        <!-- CABEÇALHO DA APLICAÇÃO -->
-        <header class="border-b border-gray-100 p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-center gap-4 bg-white">
-            <!-- Branding / Logo -->
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-brand-100 rounded-2xl flex items-center justify-center text-brand-600 shadow-sm">
-                    <i class="fa-solid font-bold fa-seedling text-2xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold tracking-tight text-brand-800 uppercase flex items-center gap-1">
-                        ALERTA VEGETAL
-                    </h1>
-                    <p class="text-xs text-gray-500 font-medium">Gerenciador de Frescor & Validade</p>
-                </div>
-            </div>
+  <div class="container">
+    <!-- Cabeçalho de Navegação -->
+    <header>
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <div class="logo-title">
+          ALERTA<br>VEGETAL
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="index.html">Minha Geladeira</a>
+        <a href="#" class="active">Calendário</a>
+      </div>
+      <div class="user-avatar">
+        <i class="fa-solid fa-user"></i>
+      </div>
+    </header>
 
-            <!-- Navegação Principal -->
-            <nav class="flex items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
-                <button onclick="switchTab('geladeira')" id="tab-geladeira" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-gray-600 hover:text-gray-900">
-                    <i class="fa-solid fa-square-poll-vertical mr-1.5"></i> Minha Geladeira
-                </button>
-                <button onclick="switchTab('calendario')" id="tab-calendario" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-brand-700 text-white shadow-sm">
-                    <i class="fa-regular fa-calendar-days mr-1.5"></i> Calendário
-                </button>
-                <button onclick="switchTab('impacto')" id="tab-impacto" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-gray-600 hover:text-gray-900">
-                    <i class="fa-solid fa-chart-line mr-1.5"></i> Impacto
-                </button>
-                <!-- Usuário -->
-                <button class="w-9 h-9 ml-2 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center hover:bg-brand-200 transition-colors">
-                    <i class="fa-regular fa-user text-sm"></i>
-                </button>
-            </nav>
-        </header>
-
-        <!-- CONTEÚDO PRINCIPAL: CALENDÁRIO DE VALIDADE -->
-        <main class="p-4 sm:p-6 md:p-8 bg-gray-50/50">
-
-            <!-- Título da Seção -->
-            <div class="mb-6 flex items-start gap-3">
-                <div class="p-2.5 bg-brand-100 rounded-xl text-brand-700 mt-1">
-                    <i class="fa-regular fa-calendar-check text-xl"></i>
-                </div>
-                <div>
-                    <h2 class="text-xl font-bold text-gray-800">Calendário de Validade</h2>
-                    <p class="text-sm text-gray-500">Veja em quais dias os alimentos precisam ser consumidos para evitar o desperdício.</p>
-                </div>
-            </div>
-
-            <!-- Card Central do Calendário -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6 mb-8">
-                
-                <!-- Controle do Mês -->
-                <div class="flex justify-between items-center mb-6">
-                    <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </button>
-                    <h3 id="calendar-month-year" class="text-lg font-bold text-gray-800 capitalize">Outubro 2026</h3>
-                    <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors">
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </button>
-                </div>
-
-                <!-- Dias da Semana -->
-                <div class="grid grid-cols-7 text-center font-semibold text-xs text-gray-400 mb-2">
-                    <div>Seg</div>
-                    <div>Ter</div>
-                    <div>Qua</div>
-                    <div>Qui</div>
-                    <div>Sex</div>
-                    <div>Sáb</div>
-                    <div>Dom</div>
-                </div>
-
-                <!-- Grade de Dias do Mês (Gerado via JS) -->
-                <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2">
-                    <!-- Os dias serão injetados dinamicamente via JS -->
-                </div>
-
-                <!-- Legenda do Calendário -->
-                <div class="mt-6 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-gray-600 font-medium">
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
-                        <span>Dentro da validade</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-                        <span>Consumir em breve</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block animate-pulse"></span>
-                        <span>Atenção Crítica / Vence hoje</span>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- SEÇÃO DE PRÓXIMOS VENCIMENTOS -->
-            <div>
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
-                        <i class="fa-solid fa-clock-rotate-left text-brand-600"></i> Próximos vencimentos
-                    </h3>
-                    <span class="text-xs bg-brand-100 text-brand-700 font-bold px-2.5 py-1 rounded-full">3 itens monitorados</span>
-                </div>
-
-                <!-- Cards dos Vegetais Cadastrados -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="vegetables-list">
-                    
-                    <!-- Card 1: Alface Crespa (Crítico) -->
-                    <div class="bg-white rounded-xl p-4 border border-rose-100 hover:shadow-md transition-shadow flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-2xl">
-                                🥬
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-gray-800 text-sm">Alface Crespa</h4>
-                                <p class="text-xs text-gray-400">Validade: <span class="font-medium text-gray-600">27/10/2026</span></p>
-                            </div>
-                        </div>
-                        <span class="bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                            <i class="fa-solid fa-triangle-exclamation"></i> 1 dia
-                        </span>
-                    </div>
-
-                    <!-- Card 2: Tomate Italiano (Consumir em breve) -->
-                    <div class="bg-white rounded-xl p-4 border border-amber-100 hover:shadow-md transition-shadow flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center text-2xl">
-                                🍅
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-gray-800 text-sm">Tomate Italiano</h4>
-                                <p class="text-xs text-gray-400">Validade: <span class="font-medium text-gray-600">30/10/2026</span></p>
-                            </div>
-                        </div>
-                        <span class="bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-lg">
-                            4 dias
-                        </span>
-                    </div>
-
-                    <!-- Card 3: Cenoura Orgânica (Fresco) -->
-                    <div class="bg-white rounded-xl p-4 border border-emerald-100 hover:shadow-md transition-shadow flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center text-2xl">
-                                🥕
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-gray-800 text-sm">Cenoura Orgânica</h4>
-                                <p class="text-xs text-gray-400">Validade: <span class="font-medium text-gray-600">05/11/2026</span></p>
-                            </div>
-                        </div>
-                        <span class="bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-lg">
-                            10 dias
-                        </span>
-                    </div>
-
-                </div>
-            </div>
-
-        </main>
-        
-        <!-- RODAPÉ COMPACTO -->
-        <footer class="bg-white border-t border-gray-100 p-4 text-center text-xs text-gray-400">
-            Alerta Vegetal &copy; 2026 — Controle inteligente contra o desperdício alimentar.
-        </footer>
+    <!-- Título da Seção -->
+    <div class="section-header">
+      <h2 class="section-title">Calendário de Validade</h2>
+      <p class="section-subtitle">Veja em quais dias os seus alimentos precisam ser consumidos.</p>
     </div>
 
-    <!-- JAVASCRIPT DE FUNCIONALIDADE DO CALENDÁRIO -->
-    <script>
-        // Dados dos vegetais cadastrados com suas datas de validade
-        const vegData = [
-            { id: 1, name: 'Alface Crespa', expiry: '2026-10-27', status: 'critical', icon: '🥬' },
-            { id: 2, name: 'Tomate Italiano', expiry: '2026-10-30', status: 'warning', icon: '🍅' },
-            { id: 3, name: 'Cenoura Orgânica', expiry: '2026-11-05', status: 'safe', icon: '🥕' }
-        ];
+    <!-- Card do Calendário -->
+    <div class="calendar-card">
+      <div class="calendar-nav">
+        <button><i class="fa-solid fa-chevron-left"></i></button>
+        <span>Outubro 2026</span>
+        <button><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
 
-        // Estado do calendário (Outubro de 2026 como padrão baseado no modelo)
-        let currentDate = new Date(2026, 9, 1); // Mês 9 é Outubro (0-indexed)
+      <div class="calendar-grid">
+        <!-- Dias da semana -->
+        <div class="day-name">Seg</div>
+        <div class="day-name">Ter</div>
+        <div class="day-name">Qua</div>
+        <div class="day-name">Qui</div>
+        <div class="day-name">Sex</div>
+        <div class="day-name">Sáb</div>
+        <div class="day-name">Dom</div>
 
-        function renderCalendar() {
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
+        <!-- Dias do mês -->
+        <div class="day-number empty"></div>
+        <div class="day-number empty"></div>
+        <div class="day-number empty"></div>
+        <div class="day-number">1</div>
+        <div class="day-number">2</div>
+        <div class="day-number">3</div>
+        <div class="day-number">4</div>
 
-            // Atualiza cabeçalho do mês
-            const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-            document.getElementById('calendar-month-year').innerText = `${monthNames[month]} ${year}`;
+        <div class="day-number">5</div>
+        <div class="day-number">6</div>
+        <div class="day-number">7</div>
+        <div class="day-number">8</div>
+        <div class="day-number">9</div>
+        <div class="day-number">10</div>
+        <div class="day-number">11</div>
 
-            const grid = document.getElementById('calendar-grid');
-            grid.innerHTML = '';
+        <div class="day-number">12</div>
+        <div class="day-number">13</div>
+        <div class="day-number">14</div>
+        <div class="day-number">15</div>
+        <div class="day-number">16</div>
+        <div class="day-number">17</div>
+        <div class="day-number">18</div>
 
-            // Primeiro dia do mês
-            const firstDay = new Date(year, month, 1).getDay();
-            // Ajustar para a semana começar na Segunda-feira (0: Seg, ..., 6: Dom)
-            let startingDay = firstDay === 0 ? 6 : firstDay - 1;
+        <div class="day-number">19</div>
+        <div class="day-number">20</div>
+        <div class="day-number">21</div>
+        <div class="day-number">22</div>
+        <div class="day-number">23</div>
+        <div class="day-number">24</div>
+        <div class="day-number">25</div>
 
-            // Total de dias no mês
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
+        <div class="day-number">26</div>
+        <div class="day-number">27</div>
+        <div class="day-number">28</div>
+        <div class="day-number">29</div>
+        <!-- Dias com destaques baseados nos itens do seu sistema -->
+        <div class="day-number status-critical">30</div>
+        <div class="day-number">31</div>
+        <div class="day-number empty"></div>
+      </div>
 
-            // Preenche espaços vazios do mês anterior
-            for (let i = 0; i < startingDay; i++) {
-                const emptyCell = document.createElement('div');
-                emptyCell.className = 'h-10 sm:h-12 border border-transparent';
-                grid.appendChild(emptyCell);
-            }
+      <!-- Legenda do Calendário -->
+      <div class="legend">
+        <div class="legend-item">
+          <span class="dot critical"></span> Atenção crítica
+        </div>
+        <div class="legend-item">
+          <span class="dot warning"></span> Consumir em breve
+        </div>
+        <div class="legend-item">
+          <span class="dot safe"></span> Fresco / Seguro
+        </div>
+      </div>
+    </div>
 
-            // Preenche os dias do mês
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dayCell = document.createElement('div');
-                const formattedDay = day < 10 ? `0${day}` : day;
-                const formattedMonth = (month + 1) < 10 ? `0${month + 1}` : month + 1;
-                const dateStr = `${year}-${formattedMonth}-${formattedDay}`;
+    <!-- Lista de Próximos Vencimentos -->
+    <div class="upcoming-title">Próximos vencimentos</div>
+    
+    <div class="item-list">
+      <!-- Tomate -->
+      <div class="item-card">
+        <div class="item-info">
+          <span class="item-icon">🍅</span>
+          <div class="item-details">
+            <h4>Tomate</h4>
+            <span>29/10/2026</span>
+          </div>
+        </div>
+        <span class="badge-days badge-red">2 dias</span>
+      </div>
 
-                // Verifica se há vegetais vencendo neste dia
-                const itemsForDay = vegData.filter(item => item.expiry === dateStr);
+      <!-- Alface -->
+      <div class="item-card">
+        <div class="item-info">
+          <span class="item-icon">🥬</span>
+          <div class="item-details">
+            <h4>Alface</h4>
+            <span>30/10/2026</span>
+          </div>
+        </div>
+        <span class="badge-days badge-yellow">4 dias</span>
+      </div>
 
-                dayCell.className = `h-10 sm:h-12 border border-gray-100 rounded-xl p-1 flex flex-col justify-between items-center relative cursor-pointer hover:bg-brand-50 transition-all`;
+      <!-- Cenoura -->
+      <div class="item-card">
+        <div class="item-info">
+          <span class="item-icon">🥕</span>
+          <div class="item-details">
+            <h4>Cenoura</h4>
+            <span>31/10/2026</span>
+          </div>
+        </div>
+        <span class="badge-days badge-blue">9 dias</span>
+      </div>
+    </div>
 
-                // Conteúdo do Dia
-                let dotHTML = '';
-                if (itemsForDay.length > 0) {
-                    itemsForDay.forEach(item => {
-                        let dotColor = 'bg-emerald-500';
-                        if (item.status === 'critical') dotColor = 'bg-rose-500 animate-pulse';
-                        if (item.status === 'warning') dotColor = 'bg-amber-500';
-                        
-                        dotHTML += `<span class="calendar-day-dot ${dotColor} mb-1" title="${item.name}"></span>`;
-                    });
-                }
+  </div>
 
-                // Destaque para o dia de hoje (assumindo 26/10/2026 conforme contexto)
-                const isToday = (day === 26 && month === 9 && year === 2026);
-                const dayNumClass = isToday ? 'bg-brand-700 text-white w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs' : 'text-xs text-gray-700 font-medium';
-
-                dayCell.innerHTML = `
-                    <span class="${dayNumClass}">${day}</span>
-                    <div class="flex gap-1 justify-center">
-                        ${dotHTML}
-                    </div>
-                `;
-
-                // Interatividade ao clicar no dia
-                dayCell.addEventListener('click', () => {
-                    if(itemsForDay.length > 0) {
-                        const names = itemsForDay.map(i => `${i.icon} ${i.name}`).join(', ');
-                        showNotification(`Vencimento em ${day}/${formattedMonth}: ${names}`);
-                    }
-                });
-
-                grid.appendChild(dayCell);
-            }
-        }
-
-        function changeMonth(delta) {
-            currentDate.setMonth(currentDate.getMonth() + delta);
-            renderCalendar();
-        }
-
-        // Navegação simples de abas
-        function switchTab(tabName) {
-            const tabs = ['geladeira', 'calendario', 'impacto'];
-            tabs.forEach(tab => {
-                const btn = document.getElementById(`tab-${tab}`);
-                if (tab === tabName) {
-                    btn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-brand-700 text-white shadow-sm";
-                } else {
-                    btn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all text-gray-600 hover:text-gray-900";
-                }
-            });
-            
-            if (tabName !== 'calendario') {
-                showNotification(`Navegando para a tela de ${tabName.toUpperCase()}...`);
-            }
-        }
-
-        // Caixa de notificação personalizada sem alert()
-        function showNotification(msg) {
-            let toast = document.getElementById('custom-toast');
-            if(!toast) {
-                toast = document.createElement('div');
-                toast.id = 'custom-toast';
-                toast.className = 'fixed bottom-5 right-5 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium z-50 flex items-center gap-2 transition-opacity duration-300 opacity-0';
-                document.body.appendChild(toast);
-            }
-            toast.innerHTML = `<i class="fa-solid fa-circle-info text-brand-500"></i> ${msg}`;
-            toast.classList.remove('opacity-0');
-            toast.classList.add('opacity-100');
-
-            setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 3000);
-        }
-
-        // Renderização Inicial
-        window.onload = function() {
-            renderCalendar();
-        };
-    </script>
 </body>
 </html>
+
