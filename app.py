@@ -93,8 +93,10 @@ def executar(sql, parametros=()):
             conexao.close()
 
 
+
+#
 # =====================================================
-# CONTROLE DE LOGIN
+# CONTROLE DE LOGIN E CADASTRO
 # =====================================================
 
 def exigir_login():
@@ -105,14 +107,74 @@ def exigir_login():
     return True
 
 
+# PÁGINA INICIAL: CADASTRO
 @app.route("/")
 def index():
+    session.clear()
+    return redirect(url_for("cadastro"))
+
+
+# CADASTRAR USUÁRIO
+@app.route("/cadastro", methods=["GET", "POST"])
+def cadastro():
+    if request.method == "GET":
+        return render_template("cadastro.html")
+
+    # Mantenha aqui o restante do código de cadastro.
+
+    # Aqui continua o código que salva o usuário
+
     if "id_usuario" in session:
         return redirect(url_for("listar_vegetais"))
 
-    return redirect(url_for("login"))
+    if request.method == "POST":
+
+        nome = request.form.get("nome", "").strip()
+        email = request.form.get("email", "").strip()
+        senha = request.form.get("senha", "")
+        confirmar_senha = request.form.get("confirmar_senha", "")
+        if not nome or not email or not senha:
+            flash("Preencha os campos obrigatórios.", "erro")
+            return redirect(url_for("cadastro"))
+
+        if senha != confirmar_senha:
+            flash("As senhas não coincidem.", "erro")
+            return redirect(url_for("cadastro"))
+
+        if len(senha) < 4:
+            flash("A senha deve ter pelo menos 4 caracteres.", "erro")
+            return redirect(url_for("cadastro"))
+
+        try:
+            usuario_existente = consultar_um(
+                "SELECT id_usuario FROM usuario WHERE email = %s",
+                (email,)
+            )
+
+            if usuario_existente:
+                flash("Este e-mail já está cadastrado.", "erro")
+                return redirect(url_for("cadastro"))
+
+            executar(
+                """
+                INSERT INTO usuario (nome, email, senha)
+                 VALUES (%s, %s, %s)
+                """,
+                (nome, email, senha)
+            )
+
+            flash("Cadastro realizado com sucesso! Faça seu login.", "sucesso")
+            return redirect(url_for("login"))
+
+        except Error as erro:
+            print("ERRO COMPLETO AO CADASTRAR:", repr(erro))
+            flash(f"Erro ao cadastrar: {erro}", "erro")
+            return redirect(url_for("cadastro"))
+
+    return render_template("cadastro.html")
 
 
+# TELA DE LOGIN
 @app.route("/login")
 def login():
     if "id_usuario" in session:
@@ -121,8 +183,10 @@ def login():
     return render_template("login.html")
 
 
+# AUTENTICAR USUÁRIO
 @app.route("/login/autenticar", methods=["POST"])
 def autenticar():
+
     email = request.form.get("email", "").strip()
     senha = request.form.get("senha", "")
 
@@ -154,7 +218,8 @@ def autenticar():
         print("Erro ao autenticar:", erro)
         flash("Não foi possível acessar o banco de dados.", "erro")
         return redirect(url_for("login"))
-
+    
+    
 
 # =====================================================
 # LISTAR E PESQUISAR VEGETAIS
