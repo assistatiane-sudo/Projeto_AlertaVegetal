@@ -220,7 +220,33 @@ def autenticar():
         return redirect(url_for("login"))
     
     
+# =====================================================
+# LISTAR USUÁRIOS
+# =====================================================
 
+@app.route("/usuarios")
+def listar_usuarios():
+    if not exigir_login():
+        return redirect(url_for("login"))
+
+    try:
+        usuarios = consultar_todos("""
+            SELECT id_usuario, nome, email
+            FROM usuario
+            ORDER BY id_usuario ASC
+        """)
+
+        print("TOTAL DE USUÁRIOS:", len(usuarios))
+
+        return render_template(
+            "usuarios.html",
+            usuarios=usuarios
+        )
+
+    except Error as erro:
+        print("Erro ao listar usuários:", erro)
+        flash("Não foi possível carregar os usuários.", "erro")
+        return redirect(url_for("listar_vegetais"))
 # =====================================================
 # LISTAR E PESQUISAR VEGETAIS
 # =====================================================
@@ -576,6 +602,36 @@ def api_exigir_login():
     return None
 
 
+@app.route("/api/usuarios", methods=["GET"])
+def api_listar_usuarios():
+    bloqueio = api_exigir_login()
+    if bloqueio:
+        return bloqueio
+
+    try:
+        usuarios = consultar_todos("""
+            SELECT id_usuario, nome, email
+            FROM usuario
+            ORDER BY nome ASC
+        """)
+
+        return jsonify([
+            {
+                "id": usuario["id_usuario"],
+                "nome": usuario["nome"],
+                "email": usuario["email"]
+            }
+            for usuario in usuarios
+        ])
+
+    except Error as erro:
+        print("Erro ao listar usuários:", erro)
+        return jsonify({
+            "erro": "Não foi possível carregar os usuários."
+        }), 500
+
+
+
 @app.route("/api/vegetais", methods=["GET"])
 def api_listar_vegetais():
     bloqueio = api_exigir_login()
@@ -741,6 +797,9 @@ def api_aproveitar_vegetal(id_vegetal):
         if conexao is not None and conexao.is_connected():
             conexao.close()
 
+@app.route("/esqueceu-senha")
+def esqueceu_senha():
+    return render_template("esqueceu_senha.html")
 
 if __name__ == "__main__":
     app.run(debug=True)

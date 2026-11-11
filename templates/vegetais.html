@@ -491,10 +491,7 @@
 
     // BANCO DE DADOS EXATAMENTE COMO NO SCRIPT SQL (projeto_AlertaVegetal)
     const database = {
-      usuarios: [
-        { id: 1, nome: "Tatiane Assis", email: "TAssis@gmail.com", senha: "1254" },
-        { id: 2, nome: "Beatriz Assis", email: "BeAssis@gmail.com", senha: "5467" }
-      ],
+      usuarios: [],
       fornecedores: [
         { id: 1, nome: "Horta Verde", telefone: "449897889", email: "hortaverde@gmail.com", endereco: "Rua das Flores, 100" },
         { id: 2, nome: "Fazenda Boa Colheita", telefone: "4456678979", email: "boacolheita@gmail.com", endereco: "Estrada Rural, 50" }
@@ -515,6 +512,22 @@
       { id: '3', name: 'Banana', buyDate: '2026-09-22', expDate: '2026-09-25', quantity: 8, estado: 'Estragado' },
       { id: '4', name: 'Cenoura', buyDate: '2026-09-20', expDate: '2026-09-30', quantity: 12, estado: 'Bom' }
     ];
+    async function carregarUsuarios() {
+  try {
+    const resposta = await fetch('/api/usuarios');
+
+    if (!resposta.ok) {
+      throw new Error('Erro ao buscar usuários');
+    }
+
+    database.usuarios = await resposta.json();
+
+    console.log('Usuários carregados:', database.usuarios);
+
+  } catch (erro) {
+    console.error('Erro ao carregar usuários:', erro);
+  }
+}
 
     // LÓGICA REVISADA DO DROPDOWN DO PERFIL
     function togglePerfilDropdown(e) {
@@ -532,7 +545,7 @@
     }
 
     // EXIBIÇÃO DE DADOS DO BANCO DE DADOS COM SELETOR DE REGISTRO
-    function abrirPerfilModal(tipo, event, index = 0) {
+    async function abrirPerfilModal(tipo, event, index = 0) {
       if (event) event.stopPropagation();
       document.getElementById('perfilDropdown').classList.add('hidden');
 
@@ -541,8 +554,18 @@
       const modal = document.getElementById('perfilInfoModal');
 
       if (tipo === 'usuario') {
-        const lista = database.usuarios;
-        const data = lista[index];
+        await carregarUsuarios();
+
+const lista = database.usuarios;
+
+if (lista.length === 0) {
+  title.innerText = 'Nenhum usuário encontrado';
+  body.innerHTML = '<p>Não existem usuários cadastrados.</p>';
+  modal.classList.remove('hidden');
+  return;
+}
+
+const data = lista[index];
         
         let selectOptions = lista.map((item, idx) => 
           `<option value="${idx}" ${idx === index ? 'selected' : ''}>${item.nome}</option>`

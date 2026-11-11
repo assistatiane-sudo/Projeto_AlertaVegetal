@@ -7,13 +7,16 @@
      <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4888/4888029.png">
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
+            background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZ3XXKAmGGaIXBDm4n4wNDYbb8NAL1aA4Wx3kPRJ2FE_W4qQ85gxjd4wLy&s=10");
+         background-size: cover;
+            background-position: center;
+         background-repeat: no-repeat;
+
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            padding: 15px;
         }
 
         .login-container {
@@ -148,14 +151,16 @@
                 <input type="password" id="senha" name="senha" required placeholder="********" autocomplete="current-password">
             </div>
 
-            <button type="submit" class="btn-submit">SIGN IN</button>
+            <button type="submit" class="btn-submit">ENTRAR</button>
         </form>
 
-        <a href="/recuperar-senha" class="forgot-password">Esqueceu a senha?</a>
+        <a href="{{ url_for('esqueceu_senha') }}">
+            Esqueceu sua senha?
+        </a>
 
         <div class="signup-section">
             <p>Não tem uma conta?</p>
-            <a href="/cadastro" class="btn-signup">SIGN UP</a>
+            <a href="/cadastro" class="btn-signup">CRIE UMA</a>
         </div>
     </main>
 

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerta Vegetal - Esqueceu sua senha?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            500: '#22c55e',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            dark: '#1e4d2b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #cce3ca;
+        }
+
+        /* Continuous custom SVG decorations for smooth foliage look */
+        .leaf-bg-top-right {
+            position: absolute;
+            top: -10px;
+            right: -20px;
+            width: 140px;
+            height: 140px;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        .leaf-bg-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            pointer-events: none;
+            overflow: hidden;
+            border-bottom-left-radius: 2.5rem;
+            border-bottom-right-radius: 2.5rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Container do Mockup Mobile -->
+    <div class="relative w-full max-w-[410px] bg-[#f7fcf7] rounded-[2.5rem] shadow-2xl border-4 border-white overflow-hidden flex flex-col justify-between min-h-[780px] p-6 sm:p-7">
+        
+        <!-- Elemento Decorativo Folhas no Canto Superior Direito -->
+        <svg class="leaf-bg-top-right" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M100 0C60 0 40 30 40 70C40 70 70 60 90 20L100 0Z" fill="#34d399" opacity="0.4"/>
+            <path d="M100 20C70 25 50 50 55 90C55 90 80 75 95 40L100 20Z" fill="#166534" opacity="0.7"/>
+            <path d="M90 0C80 20 85 35 100 45C95 30 92 15 90 0Z" fill="#15803d"/>
+        </svg>
+
+        <!-- Header -->
+        <header class="relative z-10 flex items-center justify-between w-full pt-1">
+            <!-- Botão Voltar (Ícone da Seta) -->
+            <button aria-label="Voltar" class="w-11 h-11 rounded-full bg-[#e8f5e9] text-brand-900 flex items-center justify-center hover:bg-[#dcedc8] transition-colors shadow-sm">
+                <i class="fa-solid fa-arrow-left text-lg"></i>
+            </button>
+
+            <!-- Logo Alerta Vegetal -->
+            <div class="flex items-center gap-2 pr-6">
+                <!-- Folha Logo -->
+                <svg class="w-8 h-8 text-emerald-600" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.8 2.8C11.4 3 6.3 8.1 6.1 14.5c-.1 2.3.5 4.5 1.7 6.3l-3.3 1.1c-.4.1-.7.6-.6 1 .1.4.5.7.9.6l4.2-1.4c1.7 1 3.7 1.5 5.8 1.4 6.4-.2 11.5-5.3 11.7-11.7.2-7-5.3-12.8-12.3-12.8zM12 19.5c-4.1 0-7.5-3.4-7.5-7.5 0-2.8 1.5-5.2 3.8-6.5l.7 1.8c-1.6 1.1-2.5 2.8-2.5 4.7 0 3.3 2.7 6 6 6 1.9 0 3.6-.9 4.7-2.5l1.8.7c-1.3 2.3-3.7 3.8-6.5 3.8z" fill="#2e7d32"/>
+                    <path d="M21 3C12 3 5 10 5 19c6 0 13-5 14-13 1.2-1.8 1.8-4 2-6z" fill="#4caf50"/>
+                </svg>
+                <div class="flex flex-col leading-none">
+                    <span class="font-extrabold text-brand-900 text-lg tracking-wider">ALERTA</span>
+                    <span class="font-extrabold text-brand-900 text-lg tracking-wider -mt-1">VEGETAL</span>
+                </div>
+            </div>
+
+            <div></div>
+        </header>
+
+        <!-- Conteúdo Principal -->
+        <main class="relative z-10 flex flex-col items-center text-center my-auto py-4">
+            
+            <!-- Ilustração Central (Envelope + Nuvem + Brilhos) -->
+            <div class="relative mb-6 flex items-center justify-center">
+                <!-- Nuvem de fundo suave -->
+                <div class="w-44 h-32 bg-[#e2f4e5] rounded-[40%] filter blur-xs transform rotate-6 flex items-center justify-center"></div>
+                
+                <!-- Ícones centrais sob a nuvem -->
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="relative">
+                        <!-- Envelope principal -->
+                        <div class="text-[#2d6a4f] text-6xl">
+                            <i class="fa-regular fa-envelope stroke-2"></i>
+                        </div>
+                        
+                        <!-- Ícone de atualização circular (Atualizar/Redefinir) -->
+                        <div class="absolute -bottom-2 -right-3 bg-[#e2f4e5] p-1 rounded-full">
+                            <div class="w-9 h-9 border-2 border-[#2d6a4f] rounded-full flex items-center justify-center text-[#2d6a4f] bg-[#e2f4e5]">
+                                <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                            </div>
+                        </div>
+
+                        <!-- Sparkles / Detalhes de brilho acima da carta -->
+                        <div class="absolute -top-4 -right-5 text-[#2d6a4f] space-y-1">
+                            <div class="w-1.5 h-3 bg-[#2d6a4f] rounded-full transform rotate-45"></div>
+                            <div class="w-1.5 h-3 bg-[#2d6a4f] rounded-full transform rotate-12 translate-x-3 -translate-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Título -->
+            <h1 class="text-2xl font-bold text-brand-900 mb-3 tracking-tight">
+                Esqueceu sua senha?
+            </h1>
+
+            <!-- Descrição -->
+            <p class="text-gray-600 text-sm px-3 leading-relaxed mb-6 font-normal">
+                Não se preocupe! Informe seu e-mail que enviaremos um link para redefinir sua senha.
+            </p>
+
+            <!-- Formulário -->
+            <form onsubmit="event.preventDefault();" class="w-full space-y-4">
+                <!-- Campo de E-mail -->
+                <div class="relative w-full">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-brand-900 text-lg">
+                        <i class="fa-regular fa-envelope"></i>
+                    </div>
+                    <input type="email" required placeholder="E-mail cadastrado" 
+                        class="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-300 rounded-2xl text-gray-700 placeholder-gray-400 focus:outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-500/20 text-sm transition-all shadow-sm">
+                </div>
+
+                <!-- Botão Enviar Link -->
+                <button type="submit" 
+                    class="w-full py-3.5 bg-brand-900 hover:bg-brand-800 text-white font-semibold rounded-full flex items-center justify-center gap-2 text-base shadow-md hover:shadow-lg active:scale-[0.99] transition-all">
+                    <span>Enviar link</span>
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </button>
+            </form>
+
+            <!-- Divisor "ou" -->
+            <div class="relative flex py-4 items-center w-full my-1">
+                <div class="flex-grow border-t border-gray-300"></div>
+                <span class="flex-shrink mx-4 text-gray-500 text-xs font-medium">ou</span>
+                <div class="flex-grow border-t border-gray-300"></div>
+            </div>
+
+            <!-- Botão Voltar para o Login -->
+            <a href="{{ url_for('login') }}"
+            class="w-full py-3.5 border-2 border-brand-900 text-brand-900 font-semibold rounded-full flex items-center justify-center gap-2 text-base hover:bg-brand-50 transition-colors">
+         
+             <i class="fa-solid fa-arrow-left text-sm"></i>
+             <span>Voltar para o login</span>
+         </a>
+
+            <!-- Suporte / Precisa de ajuda? -->
+            <div class="flex items-center gap-2 mt-6 text-xs sm:text-sm text-gray-700">
+                <div class="w-6 h-6 rounded-full border border-brand-900 text-brand-900 flex items-center justify-center font-bold text-xs">
+                    ?
+                </div>
+                <div>
+                    <span class="font-semibold text-gray-800">Precisa de ajuda?</span>
+                    <a href="#" class="text-brand-900 font-semibold underline underline-offset-2 ml-1 hover:text-brand-700">Entre em contato conosco.</a>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Folhas decorativas da parte inferior -->
+        <div class="leaf-bg-bottom">
+            <svg class="w-full h-full" viewBox="0 0 400 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <!-- Onda verde de fundo -->
+                <path d="M-20 70 Q 100 120 200 60 T 420 40 L420 140 L-20 140 Z" fill="#2d6a4f" opacity="0.85"/>
+                <path d="M-20 90 Q 120 40 250 80 T 420 30 L420 140 L-20 140 Z" fill="#1b4332"/>
+                
+                <!-- Ilustração de Folha da esquerda -->
+                <g transform="translate(15, 30) scale(0.9)">
+                    <path d="M20 70 C0 40 10 10 40 0 C40 30 30 60 20 70Z" fill="#52b788"/>
+                    <path d="M40 70 C20 45 35 25 60 20 C50 45 45 60 40 70Z" fill="#74c69d"/>
+                </g>
+            </svg>
+        </div>
+
+    </div>
+
+</body>
+</html>
