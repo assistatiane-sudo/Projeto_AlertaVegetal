@@ -1,4 +1,4 @@
-#!/tmp/guest-i2pdh1/AlertaVerde/Projeto_AlertaVegetal/venv/bin/python3
+#!/home/tropadocodigo/d/Projeto_AlertaVegetal/venv/bin/python
 # -*- coding: utf-8 -*-
 import re
 import sys

@@ -71,15 +71,25 @@
         }
 
         .forgot-password {
-            display: block;
-            margin-top: 12px;
-            font-size: 11px;
-            color: #0066cc;
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2e6b3f;
+            background-color: #e8f5e9;
+            border: 1px solid #a5cda9;
+            border-radius: 20px;
             text-decoration: none;
+            transition: all 0.3s ease;
         }
 
         .forgot-password:hover {
-            text-decoration: underline;
+            background-color: #2e6b3f;
+            color: white;
+            border-color: #2e6b3f;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
         }
 
         .signup-section {
@@ -154,7 +164,7 @@
             <button type="submit" class="btn-submit">ENTRAR</button>
         </form>
 
-        <a href="{{ url_for('esqueceu_senha') }}">
+        <a class="forgot-password" href="{{ url_for('esqueceu_senha') }}">
             Esqueceu sua senha?
         </a>
 
