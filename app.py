@@ -323,27 +323,32 @@ def listar_vegetais():
                 """
                 SELECT *
                 FROM vegetais
-                WHERE quantidade > 0
+                WHERE id_usuario = %s
+                  AND quantidade > 0
                   AND (
                       nome LIKE %s
                       OR estado LIKE %s
                   )
                 ORDER BY data_validade ASC
                 """,
-                (f"%{busca}%", f"%{busca}%")
+                (
+                    session["id_usuario"],
+                    f"%{busca}%",
+                    f"%{busca}%"
+                )
             )
         else:
             vegetais = consultar_todos(
                 """
                 SELECT *
                 FROM vegetais
-                WHERE quantidade > 0
+                WHERE id_usuario = %s
+                  AND quantidade > 0
                 ORDER BY data_validade ASC
-                """
+                """,
+                (session["id_usuario"],)
             )
 
-        # A tabela não possui coluna categoria.
-        # Este valor existe apenas para compatibilidade com o template.
         for vegetal in vegetais:
             vegetal.setdefault("categoria", "Outros")
 
@@ -363,8 +368,6 @@ def listar_vegetais():
             busca=busca,
             hoje=date.today()
         )
-
-
 # =====================================================
 # CADASTRAR VEGETAL
 # =====================================================
@@ -394,17 +397,19 @@ def cadastrar_vegetal():
         executar(
             """
             INSERT INTO vegetais
-                (nome, data_compra, data_validade, quantidade, estado)
-            VALUES (%s, %s, %s, %s, %s)
-            """,
+                (id_usuario, nome, data_compra, data_validade, quantidade, estado)
+            VALUES (%s, %s, %s, %s, %s, %s)
+             """,
             (
-                nome,
-                data_compra,
-                data_validade,
-                quantidade,
-                estado
+            session["id_usuario"],
+            nome,
+            data_compra,
+            data_validade,
+            quantidade,
+            estado
             )
         )
+        
 
         flash("Vegetal cadastrado com sucesso!", "sucesso")
 
@@ -453,6 +458,7 @@ def editar_vegetal(id_vegetal):
                 quantidade = %s,
                 estado = %s
             WHERE id_vegetal = %s
+            AND id_usuario = %s
             """,
             (
                 nome,
@@ -460,7 +466,8 @@ def editar_vegetal(id_vegetal):
                 data_validade,
                 quantidade,
                 estado,
-                id_vegetal
+                id_vegetal,
+                session["id_usuario"]
             )
         )
 
