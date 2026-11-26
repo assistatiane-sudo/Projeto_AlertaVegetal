@@ -1,0 +1,31 @@
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <!-- Fundo verde-lima com cantos arredondados -->
+    <rect x="4" y="4" width="192" height="192" rx="28" ry="28" fill="#c7f984" stroke="#000000" stroke-width="2" />
+
+    <!-- Cabeça branca oval -->
+    <ellipse cx="100" cy="103" rx="68" ry="56" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+
+    <!-- Arco dos auscultadores -->
+    <path d="M 33 67 Q 100 26 167 67 L 167 57 Q 100 16 33 57 Z" fill="#000000" />
+
+    <!-- Almofada esquerda dos auscultadores -->
+    <rect x="22" y="67" width="22" height="68" rx="4" ry="4" fill="#000000" />
+
+    <!-- Almofada direita dos auscultadores -->
+    <rect x="156" y="67" width="22" height="68" rx="4" ry="4" fill="#000000" />
+
+    <!-- Olho esquerdo -->
+    <circle cx="72" cy="85" r="16" fill="#18f7f7" stroke="#000000" stroke-width="1.5" />
+
+    <!-- Olho direito -->
+    <circle cx="128" cy="85" r="16" fill="#18f7f7" stroke="#000000" stroke-width="1.5" />
+
+    <!-- Boca sorridente em formato de trapézio -->
+    <polygon points="71,116 129,116 112,138 88,138" fill="#18f7f7" stroke="#000000" stroke-width="1.5" />
+
+    <!-- Haste curva do microfone -->
+    <path d="M 164 124 Q 146 135 125 133" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round" />
+
+    <!-- Cápsula/espuma na ponta do microfone -->
+    <rect x="114" y="128" width="15" height="9" rx="4.5" fill="#000000" stroke="#ffffff" stroke-width="1" />
+  </svg>

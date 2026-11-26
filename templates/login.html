@@ -1,29 +1,32 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Alerta Vegetal</title>
-     <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4888/4888029.png">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4888/4888029.png">
+
     <style>
         body {
             background-image: url("https://agristar.com.br/upload/blog/original/os-10-legumes-e-verduras-mais-saudaveis-do-mundo-06-05-2024-11-48-27-7499.jpg");
-         background-size: cover;
+            background-size: cover;
             background-position: center;
-         background-repeat: no-repeat;
-
+            background-repeat: no-repeat;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 15px;
+            margin: 0;
+            font-family: Arial, sans-serif;
         }
 
         .login-container {
-            background-color: #cce3ca; /* Cor de fundo verde-claro do protótipo */
+            background-color: #cce3ca;
             padding: 30px 40px;
             border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
             width: 300px;
             text-align: center;
         }
@@ -87,9 +90,7 @@
         .forgot-password:hover {
             background-color: #2e6b3f;
             color: white;
-            border-color: #2e6b3f;
             transform: translateY(-2px);
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
         }
 
         .signup-section {
@@ -117,48 +118,187 @@
             background-color: #555;
         }
 
-        /* Estilização das mensagens do Flask (flash) */
         .alert {
             padding: 10px;
             margin-bottom: 15px;
             border-radius: 4px;
             font-size: 13px;
         }
+
         .alert.erro {
             background-color: #f8d7da;
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
+
         .alert.sucesso {
             background-color: #d4edda;
             color: #155724;
             border: 1px solid #c3e6cb;
         }
+
+        /* SAMIAH - FOTO NO CANTO INFERIOR DIREITO */
+
+        #miahButton {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: 3px solid #108140;
+            padding: 0;
+            overflow: hidden;
+            cursor: pointer;
+            background: #e8f5e9;
+            box-shadow: 0 4px 12px #0004;
+            z-index: 9999;
+            transition: transform 0.2s;
+        }
+
+        #miahButton:hover {
+            transform: scale(1.08);
+        }
+
+        #miahButton img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* JANELA DO CHAT */
+
+        #miahChat {
+            display: none;
+            position: fixed;
+            bottom: 110px;
+            right: 20px;
+            width: 340px;
+            max-width: calc(100vw - 40px);
+            height: 440px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px #0004;
+            z-index: 9998;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .miah-header {
+            background: #108140;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .miah-header small {
+            display: block;
+            margin-top: 4px;
+            opacity: 0.85;
+        }
+
+        .miah-header button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        #miahMessages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .miah-message {
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            max-width: 85%;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .miah-bot {
+            background: #e8f5e9;
+            color: #23452a;
+            margin-right: auto;
+        }
+
+        .miah-user {
+            background: #dcfce7;
+            color: #23452a;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .miah-input-area {
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 6px;
+        }
+
+        #miahInput {
+            flex: 1;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .miah-send {
+            background: #108140;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+        .miah-send:hover {
+            background: #08652f;
+        }
+
+        @media(max-width: 400px) {
+            #miahChat {
+                right: 10px;
+                bottom: 100px;
+                width: calc(100vw - 20px);
+            }
+        }
     </style>
 </head>
+
 <body>
 
     <main class="login-container">
         <h2>LOGIN</h2>
+
         {% with mensagens = get_flashed_messages(with_categories=true) %}
             {% for categoria, mensagem in mensagens %}
                 <p class="alert {{ categoria }}">{{ mensagem }}</p>
             {% endfor %}
         {% endwith %}
 
-        <!-- Exibição de mensagens flash do Flask -->
-       
-
-        <!-- Formulário de Autenticação -->
         <form action="/login/autenticar" method="POST">
             <div class="form-group">
                 <label for="email">Email</label>
-                <input type="email" id="email" name="email" required placeholder="Seu e-mail" autocomplete="email">
+                <input type="email" id="email" name="email"
+                    required placeholder="Seu e-mail"
+                    autocomplete="email">
             </div>
 
             <div class="form-group">
                 <label for="senha">Senha</label>
-                <input type="password" id="senha" name="senha" required placeholder="********" autocomplete="current-password">
+                <input type="password" id="senha" name="senha"
+                    required placeholder="********"
+                    autocomplete="current-password">
             </div>
 
             <button type="submit" class="btn-submit">ENTRAR</button>
@@ -173,6 +313,124 @@
             <a href="/cadastro" class="btn-signup">CRIE UMA</a>
         </div>
     </main>
+
+    <!-- FOTO DA SAMIAH -->
+    <button id="miahButton" onclick="toggleMiah()"
+        title="Conversar com Samiah">
+        <img src="{{ url_for('static', filename='img/samiah.png') }}"
+             alt="Samiah">
+    </button>
+
+    <!-- CHAT DA SAMIAH -->
+    <div id="miahChat">
+
+        <div class="miah-header">
+            <div>
+                <strong>🌱 Samiah (Miah)</strong>
+                <small>Sua assistente virtual</small>
+            </div>
+
+            <button onclick="toggleMiah()">×</button>
+        </div>
+
+        <div id="miahMessages">
+            <div class="miah-message miah-bot">
+                Oii! 💚 Eu sou a Miah! Seja bem-vindo(a) ao Alerta Vegetal!
+                Como posso ajudar você?
+            </div>
+        </div>
+
+        <div class="miah-input-area">
+            <input type="text" id="miahInput"
+                placeholder="Digite sua mensagem..."
+                onkeydown="if(event.key==='Enter') enviarMiah()">
+
+            <button class="miah-send" onclick="enviarMiah()">➤</button>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleMiah() {
+            const chat = document.getElementById('miahChat');
+
+            chat.style.display =
+                chat.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function responderMiah(pergunta) {
+            const p = pergunta.toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+
+            if (p.includes("contato") || p.includes("falar com voces")) {
+                return "Claro! 💚 Para entrar em contato conosco, procure os canais de atendimento disponibilizados pela equipe do Alerta Vegetal. Será um prazer ajudar!";
+            }
+
+            if (p.includes("o que e") || p.includes("alerta vegetal")) {
+                return "O Alerta Vegetal é um sistema desenvolvido para ajudar você a gerenciar seus vegetais, acompanhar prazos de validade e evitar desperdícios! 🌱";
+            }
+
+            if (p.includes("gerenciar") || p.includes("meus vegetais") || p.includes("cadastrar")) {
+                return "Na área Meus Vegetais, você pode cadastrar alimentos, informar datas de compra e validade, definir quantidades, editar e excluir registros. 🥕";
+            }
+
+            if (p.includes("validade") || p.includes("vencimento")) {
+                return "O sistema classifica os vegetais em três categorias:\n\n🔴 Atenção Crítica: até 2 dias.\n\n🟢 Consumir em Breve: de 3 a 5 dias.\n\n🔵 Fresco & Seguro: mais de 5 dias.";
+            }
+
+            if (p.includes("calendario")) {
+                return "O Calendário mostra as datas de validade dos seus vegetais. Você pode navegar entre os meses e consultar os próximos vencimentos! 📅";
+            }
+
+            if (p.includes("impacto") || p.includes("desperdicio")) {
+                return "Na seção Meu Impacto, você acompanha indicadores de aproveitamento dos alimentos, economia estimada e CO₂ evitado. 🌎";
+            }
+
+            if (p.includes("ajuda") || p.includes("o que voce faz")) {
+                return "Posso explicar como funciona o Alerta Vegetal, ensinar a cadastrar vegetais, explicar as categorias de validade, o calendário e a área Meu Impacto! 😊";
+            }
+
+            if (p.includes("oi") || p.includes("ola") ||
+                p.includes("bom dia") || p.includes("boa tarde") ||
+                p.includes("boa noite")) {
+                return "Oii! 🌱 Que bom ter você aqui! O que gostaria de saber sobre o Alerta Vegetal?";
+            }
+
+            if (p.includes("obrigad")) {
+                return "Por nada! 💚 Estou aqui para ajudar sempre que precisar!";
+            }
+
+            return "Hmm, ainda não sei responder isso direitinho. 😅 Tente perguntar sobre o Alerta Vegetal, vegetais, validade, calendário, impacto ou contato conosco!";
+        }
+
+        function adicionarMensagem(texto, tipo) {
+            const mensagens = document.getElementById('miahMessages');
+            const mensagem = document.createElement('div');
+
+            mensagem.className = 'miah-message ' +
+                (tipo === 'user' ? 'miah-user' : 'miah-bot');
+
+            mensagem.textContent = texto;
+
+            mensagens.appendChild(mensagem);
+            mensagens.scrollTop = mensagens.scrollHeight;
+        }
+
+        function enviarMiah() {
+            const input = document.getElementById('miahInput');
+            const pergunta = input.value.trim();
+
+            if (!pergunta) return;
+
+            adicionarMensagem(pergunta, 'user');
+            input.value = '';
+
+            const resposta = responderMiah(pergunta);
+
+            adicionarMensagem(resposta, 'bot');
+        }
+    </script>
 
 </body>
 </html>

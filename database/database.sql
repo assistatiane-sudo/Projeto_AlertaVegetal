@@ -29,7 +29,6 @@ INSERT INTO vegetais(nome, data_compra, data_validade, quantidade, estado)
 VALUES
 ( "Alface","2026-09-20","2026-09-24",5,"Estragado" ) ,
 ( "Tomate","2026-09-21","2026-09-28",10, "Bom" ) ,
-( "Banana","2026-09-22","2026-09-25",8,"Estragado" ) ,
 ( "Cenoura","2026-09-20","2026-09-30",12,"Bom" );
 
 INSERT INTO desperdicios(id_vegetal, motivo, quantidade_perdida, data_perda)

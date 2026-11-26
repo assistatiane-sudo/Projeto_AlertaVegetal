@@ -1,1 +1,457 @@
- <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4888/4888029.png">
+ 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+   <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4888/4888029.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samiah - Alerta Vegetal</title>
+
+  <style>
+    #miah-widget {
+      font-family: Arial, sans-serif;
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 99999;
+    }
+
+    #miah-toggle {
+      width: 72px;
+      height: 72px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: transform .2s;
+    }
+
+    #miah-toggle:hover {
+      transform: scale(1.08);
+    }
+
+    #miah-toggle svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    #miah-chat {
+      position: absolute;
+      bottom: 85px;
+      right: 0;
+      width: 340px;
+      height: 470px;
+      max-height: calc(100vh - 120px);
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 5px 30px #0003;
+      border: 1px solid #ddd;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #miah-chat.hidden {
+      display: none;
+    }
+
+    .miah-header {
+      background: #108140;
+      color: white;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .miah-avatar {
+      background: #c7f984;
+      color: #185c26;
+      border-radius: 50%;
+      padding: 10px;
+      font-size: 20px;
+    }
+
+    .miah-header strong,
+    .miah-header small {
+      display: block;
+    }
+
+    .miah-header small {
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    #miah-close {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      color: white;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    #miah-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      background: #f8faf8;
+    }
+
+    .miah-bubble {
+      background: #e5f5df;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-line;
+      max-width: 95%;
+    }
+
+    .miah-user {
+      background: #d9e9fc;
+      border-radius: 12px;
+      padding: 10px;
+      margin: 12px 0;
+      margin-left: auto;
+      font-size: 13px;
+      width: fit-content;
+      max-width: 90%;
+    }
+
+    #miah-questions {
+      padding: 12px;
+      border-top: 1px solid #eee;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    #miah-questions p {
+      font-size: 12px;
+      color: #777;
+      margin: 0 0 8px;
+    }
+
+    #miah-questions button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px;
+      margin: 5px 0;
+      border: 1px solid #cce5c5;
+      border-radius: 9px;
+      background: white;
+      color: #246b30;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #miah-questions button:hover {
+      background: #eaf8e5;
+    }
+
+    #miah-back {
+      border: none;
+      border-top: 1px solid #eee;
+      background: white;
+      color: #108140;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #miah-back.hidden {
+      display: none;
+    }
+
+    @media(max-width: 400px) {
+      #miah-chat {
+        width: calc(100vw - 32px);
+        right: -6px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  {% block content %}{% endblock %}
+
+  <!-- MIAH -->
+  <div id="miah-widget">
+
+    <button id="miah-toggle" aria-label="Abrir Miah">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="192" height="192" rx="28"
+          fill="#c7f984" stroke="#000" stroke-width="2"/>
+        <ellipse cx="100" cy="103" rx="68" ry="56"
+          fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <path d="M33 67 Q100 26 167 67 L167 57 Q100 16 33 57Z"
+          fill="#000"/>
+        <rect x="22" y="67" width="22" height="68" rx="4" fill="#000"/>
+        <rect x="156" y="67" width="22" height="68" rx="4" fill="#000"/>
+        <circle cx="72" cy="85" r="16" fill="#18f7f7"
+          stroke="#000" stroke-width="1.5"/>
+        <circle cx="128" cy="85" r="16" fill="#18f7f7"
+          stroke="#000" stroke-width="1.5"/>
+        <polygon points="71,116 129,116 112,138 88,138"
+          fill="#18f7f7" stroke="#000" stroke-width="1.5"/>
+        <path d="M164 124 Q146 135 125 133"
+          fill="none" stroke="#000" stroke-width="5"
+          stroke-linecap="round"/>
+        <rect x="114" y="128" width="15" height="9"
+          rx="4.5" fill="#000"/>
+      </svg>
+    </button>
+
+    <div id="miah-chat" class="hidden">
+
+      <div class="miah-header">
+        <div class="miah-avatar">🌱</div>
+
+        <div>
+          <strong>Miah</strong>
+          <small>Assistente do Alerta Vegetal</small>
+        </div>
+
+        <button id="miah-close">×</button>
+      </div>
+
+      <div id="miah-messages">
+        <div class="miah-bubble">
+          Olá! 👋 Eu sou a Miah!
+
+          Sua assistente virtual do Alerta Vegetal. 🌱
+
+          Como posso ajudar?
+        </div>
+      </div>
+
+      <div id="miah-questions">
+        <p>Escolha uma pergunta:</p>
+
+        <button data-question="sobre">
+          O que é o Alerta Vegetal?
+        </button>
+
+        <button data-question="vegetais">
+          Como gerenciar meus vegetais?
+        </button>
+
+        <button data-question="validade">
+          Como funciona a validade?
+        </button>
+
+        <button data-question="calendario">
+          Como funciona o calendário?
+        </button>
+
+        <button data-question="desperdicio">
+          Como evitar o desperdício?
+        </button>
+
+        <button data-question="receitas">
+          Como funcionam as dicas e receitas?
+        </button>
+      </div>
+
+      <button id="miah-back" class="hidden">
+        ↩ Voltar às perguntas
+      </button>
+
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const toggle = document.getElementById('miah-toggle');
+      const chat = document.getElementById('miah-chat');
+      const close = document.getElementById('miah-close');
+      const messages = document.getElementById('miah-messages');
+      const questions = document.getElementById('miah-questions');
+      const back = document.getElementById('miah-back');
+
+      const respostas = {
+        sobre: "O Alerta Vegetal é um sistema criado para ajudar você a controlar seus vegetais, acompanhar suas validades e evitar o desperdício de alimentos! 🌱",
+
+        vegetais: "Na opção Meus Vegetais, você pode cadastrar novos alimentos, informar a data da compra, validade e quantidade. Também pode editar, excluir e pesquisar seus vegetais!",
+
+        validade: "O sistema possui três categorias:\n\n🔴 Atenção Crítica: validade de até 2 dias ou vencida.\n\n🟢 Consumir em Breve: validade entre 3 e 5 dias.\n\n🔵 Fresco e Seguro: mais de 5 dias de validade.",
+
+        calendario: "O Calendário de Validade permite visualizar os dias em que seus vegetais vencem. As cores ajudam a identificar quais precisam ser consumidos primeiro!",
+
+        desperdicio: "Para evitar desperdícios, acompanhe as validades, organize os alimentos por vencimento e aproveite ingredientes que estão amadurecendo. Assim você economiza e ajuda o meio ambiente! 🌎",
+
+        receitas: "Na seção Dicas de Conservação e Receitas você encontra orientações para conservar melhor seus alimentos e receitas para aproveitar vegetais próximos do vencimento! 🥕"
+      };
+
+      toggle.addEventListener('click', () => {
+        chat.classList.toggle('hidden');
+      });
+
+      close.addEventListener('click', () => {
+        chat.classList.add('hidden');
+      });
+
+      questions.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-question]');
+        if (!button) return;
+
+        const key = button.dataset.question;
+
+        const userMessage = document.createElement('div');
+        userMessage.className = 'miah-user';
+        userMessage.textContent = button.textContent.trim();
+        messages.appendChild(userMessage);
+
+        const answer = document.createElement('div');
+        answer.className = 'miah-bubble';
+        answer.textContent = respostas[key];
+        messages.appendChild(answer);
+
+        questions.classList.add('hidden');
+        back.classList.remove('hidden');
+
+        messages.scrollTop = messages.scrollHeight;
+      });
+
+      back.addEventListener('click', () => {
+        questions.classList.remove('hidden');
+        back.classList.add('hidden');
+        messages.scrollTop = messages.scrollHeight;
+      });
+    })();
+  </script>
+
+
+<!-- SAMIAH - ASSISTENTE VIRTUAL -->
+<button id="miahButton" onclick="toggleMiah()" 
+  style="position:fixed;bottom:20px;right:20px;z-index:9999;
+  background:#108140;color:white;border:none;border-radius:50%;
+  width:60px;height:60px;font-size:26px;cursor:pointer;
+  box-shadow:0 4px 12px #0003;">
+  🌱
+</button>
+
+<div id="miahChat" style="display:none;position:fixed;bottom:90px;
+right:20px;width:330px;max-width:calc(100vw - 40px);
+height:450px;background:white;border-radius:15px;
+box-shadow:0 5px 25px #0003;z-index:9999;
+overflow:hidden;font-family:Arial,sans-serif;">
+
+  <div style="background:#108140;color:white;padding:15px;
+  display:flex;justify-content:space-between;align-items:center;">
+    <strong>🌱 Samiah (Miah)</strong>
+    <button onclick="toggleMiah()" style="background:none;
+    border:none;color:white;font-size:22px;cursor:pointer;">×</button>
+  </div>
+
+  <div id="miahMessages" style="height:320px;overflow-y:auto;
+  padding:12px;font-size:13px;">
+    <div style="background:#e8f5e9;padding:10px;
+    border-radius:10px;margin-bottom:10px;">
+      Oii! Eu sou a Miah 🌱 Como posso te ajudar com o Alerta Vegetal?
+    </div>
+  </div>
+
+  <div style="padding:10px;border-top:1px solid #ddd;">
+    <div style="display:flex;gap:5px;">
+      <input id="miahInput" type="text"
+      placeholder="Digite sua mensagem..."
+      onkeydown="if(event.key==='Enter') enviarMiah()"
+      style="flex:1;min-width:0;padding:10px;border:1px solid #ccc;
+      border-radius:8px;outline:none;">
+      <button onclick="enviarMiah()" 
+      style="background:#108140;color:white;border:none;
+      border-radius:8px;padding:10px 13px;cursor:pointer;">
+        ➤
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleMiah() {
+  const chat = document.getElementById('miahChat');
+  chat.style.display = chat.style.display === 'none' ? 'block' : 'none';
+}
+
+function responderMiah(pergunta) {
+  const p = pergunta.toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (p.includes("o que e") || p.includes("alerta vegetal")) {
+    return "O Alerta Vegetal é um sistema que ajuda você a gerenciar seus vegetais, acompanhar prazos de validade e evitar desperdícios! 🌱";
+  }
+
+  if (p.includes("gerenciar") || p.includes("meus vegetais") || p.includes("cadastrar")) {
+    return "Na área Meus Vegetais, você pode cadastrar novos alimentos, informar datas de compra e validade, definir quantidades, editar e excluir registros. 🥕";
+  }
+
+  if (p.includes("validade") || p.includes("vencimento")) {
+    return "O sistema classifica seus vegetais em três categorias: 🔴 Atenção Crítica (até 2 dias), 🟢 Consumir em Breve (3 a 5 dias) e 🔵 Fresco & Seguro (mais de 5 dias).";
+  }
+
+  if (p.includes("calendario")) {
+    return "O Calendário mostra as datas de validade dos seus vegetais. Você pode navegar entre os meses e consultar os próximos vencimentos! 📅";
+  }
+
+  if (p.includes("impacto") || p.includes("desperdicio")) {
+    return "Na seção Meu Impacto, você acompanha indicadores de aproveitamento dos alimentos, economia estimada e CO₂ evitado. 🌎";
+  }
+
+  if (p.includes("ajuda") || p.includes("o que voce faz")) {
+    return "Posso explicar como funciona o Alerta Vegetal, ensinar a cadastrar vegetais, explicar as categorias de validade, o calendário e a área Meu Impacto! 😊";
+  }
+
+  if (p.includes("oi") || p.includes("ola") || p.includes("bom dia") || p.includes("boa tarde")) {
+    return "Oii! 🌱 Que bom ter você aqui! O que gostaria de saber sobre o Alerta Vegetal?";
+  }
+
+  if (p.includes("obrigad")) {
+    return "Por nada! 💚 Estou aqui para ajudar sempre que precisar!";
+  }
+
+  return "Hmm, ainda não sei responder isso direitinho. 😅 Tente perguntar sobre os vegetais, validade, calendário ou impacto ambiental!";
+}
+
+function enviarMiah() {
+  const input = document.getElementById('miahInput');
+  const mensagens = document.getElementById('miahMessages');
+  const pergunta = input.value.trim();
+
+  if (!pergunta) return;
+
+  mensagens.innerHTML += `
+    <div style="text-align:right;margin:10px 0;">
+      <span style="background:#dcfce7;padding:9px;
+      border-radius:10px;display:inline-block;max-width:85%;">
+        ${escaparMiah(pergunta)}
+      </span>
+    </div>`;
+
+  input.value = '';
+
+  const resposta = responderMiah(pergunta);
+
+  mensagens.innerHTML += `
+    <div style="text-align:left;margin:10px 0;">
+      <span style="background:#e8f5e9;padding:9px;
+      border-radius:10px;display:inline-block;max-width:90%;">
+        ${resposta}
+      </span>
+    </div>`;
+
+  mensagens.scrollTop = mensagens.scrollHeight;
+}
+
+function escaparMiah(texto) {
+  const div = document.createElement('div');
+  div.textContent = texto;
+  return div.innerHTML;
+}
+</script>
+
+</body>
+</html>
+

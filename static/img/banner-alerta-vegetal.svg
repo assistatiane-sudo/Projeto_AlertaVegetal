@@ -1,0 +1,287 @@
+  <svg
+      viewBox="0 0 1600 900"
+      class="w-full h-full block"
+      role="img"
+      aria-label="Banner Alerta Vegetal com ilustração de rabanete, maçã verde e cenoura"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <!-- Gradientes suaves para ondas e vegetais -->
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fafdf7" />
+          <stop offset="55%" stop-color="#f6fbf2" />
+          <stop offset="100%" stop-color="#eff7e9" />
+        </linearGradient>
+
+        <linearGradient id="topDarkWave" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1e821b" />
+          <stop offset="100%" stop-color="#359c2c" />
+        </linearGradient>
+
+        <linearGradient id="topMidWave" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#86cf4a" />
+          <stop offset="100%" stop-color="#69ba38" />
+        </linearGradient>
+
+        <linearGradient id="bottomDarkWave" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#22851f" />
+          <stop offset="100%" stop-color="#3aa02e" />
+        </linearGradient>
+
+        <linearGradient id="bottomLightWave" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#9ad862" />
+          <stop offset="100%" stop-color="#76c542" />
+        </linearGradient>
+
+        <linearGradient id="appleGrad" x1="20%" y1="15%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#c3f06e" />
+          <stop offset="55%" stop-color="#a5df50" />
+          <stop offset="100%" stop-color="#87c838" />
+        </linearGradient>
+
+        <linearGradient id="radishGrad" x1="20%" y1="15%" x2="85%" y2="85%">
+          <stop offset="0%" stop-color="#eb4b5c" />
+          <stop offset="65%" stop-color="#d43143" />
+          <stop offset="100%" stop-color="#b52031" />
+        </linearGradient>
+
+        <linearGradient id="carrotGrad" x1="0%" y1="20%" x2="100%" y2="80%">
+          <stop offset="0%" stop-color="#ff9924" />
+          <stop offset="55%" stop-color="#f57816" />
+          <stop offset="100%" stop-color="#dc5d0b" />
+        </linearGradient>
+
+        <linearGradient id="leafTopGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#8ad649" />
+          <stop offset="100%" stop-color="#53ab2a" />
+        </linearGradient>
+
+        <!-- Sombra suave para o grupo de vegetais -->
+        <filter id="vegShadow" x="-10%" y="-10%" width="125%" height="125%">
+          <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#174d14" flood-opacity="0.16" />
+        </filter>
+      </defs>
+
+      <!-- 1. FUNDO BASE -->
+      <rect width="1600" height="900" fill="url(#bgGrad)" />
+
+      <!-- Formas orgânicas muito suaves ao fundo -->
+      <path d="M 0 180 C 260 220, 380 40, 720 0 L 0 0 Z" fill="#ebf6e3" opacity="0.85" />
+      <path d="M 1600 120 C 1380 280, 1340 620, 1600 780 Z" fill="#eaf5e1" opacity="0.8" />
+      <path d="M 140 900 C 340 720, 660 760, 880 900 Z" fill="#edf7e5" opacity="0.9" />
+      <path d="M 760 900 C 1020 760, 1280 790, 1600 620 L 1600 900 Z" fill="#e5f3da" opacity="0.85" />
+
+      <!-- 2. FOLHAS TRANSLÚCIDAS DECORATIVAS NAS BORDAS -->
+      <!-- Canto superior direito -->
+      <g fill="#a5da75" opacity="0.42">
+        <!-- Folha grande -->
+        <path d="M 1425 205 C 1420 115, 1485 45, 1575 25 C 1570 115, 1515 185, 1425 205 Z" />
+        <path d="M 1425 205 Q 1485 130 1545 65" stroke="#f8fcf5" stroke-width="5" stroke-linecap="round" fill="none" />
+        <!-- Folha média topo -->
+        <path d="M 1318 105 C 1312 45, 1345 10, 1395 -5 C 1398 52, 1368 88, 1318 105 Z" opacity="0.7" />
+        <!-- Folha pequena direita -->
+        <path d="M 1532 208 C 1548 172, 1580 158, 1612 162 C 1598 195, 1568 208, 1532 208 Z" opacity="0.75" />
+      </g>
+
+      <!-- Lateral esquerda (folhas translúcidas) -->
+      <g fill="#9ed46e" opacity="0.32">
+        <!-- Ramo superior esquerdo -->
+        <path d="M 12 415 C 8 320, 62 245, 138 220 C 135 305, 88 380, 12 415 Z" />
+        <path d="M 12 415 Q 65 335 115 255" stroke="#f8fcf5" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path d="M 22 435 C 68 395, 122 395, 160 422 C 118 455, 65 455, 22 435 Z" />
+        <path d="M 22 435 Q 80 425 135 424" stroke="#f8fcf5" stroke-width="3.5" stroke-linecap="round" fill="none" />
+      </g>
+
+      <!-- Ramo inferior esquerdo -->
+      <g fill="#87c852" opacity="0.45">
+        <path d="M 85 910 Q 95 795 72 725" stroke="#87c852" stroke-width="6" stroke-linecap="round" fill="none" />
+        <!-- Folha topo do ramo -->
+        <path d="M 72 732 C 35 705, 22 662, 32 622 C 68 642, 85 685, 72 732 Z" />
+        <!-- Folha esquerda -->
+        <path d="M 82 795 C 32 785, 2 752, -5 715 C 38 718, 72 748, 82 795 Z" />
+        <!-- Folha direita -->
+        <path d="M 84 785 C 102 742, 138 718, 175 722 C 155 762, 122 785, 84 785 Z" />
+        <!-- Folha base direita -->
+        <path d="M 88 855 C 115 815, 158 798, 198 808 C 172 848, 132 865, 88 855 Z" />
+      </g>
+
+      <!-- Pequeno ramo translúcido na direita inferior -->
+      <g fill="#9ad468" opacity="0.35">
+        <path d="M 1538 765 C 1502 745, 1482 710, 1488 675 C 1522 690, 1542 725, 1538 765 Z" />
+        <path d="M 1545 772 C 1558 732, 1588 712, 1618 715 C 1602 752, 1575 770, 1545 772 Z" />
+        <path d="M 1528 735 C 1515 695, 1525 655, 1552 632 C 1565 668, 1555 708, 1528 735 Z" />
+      </g>
+
+      <!-- 3. ONDAS ORGÂNICAS NOS CANTOS -->
+      <!-- Canto Superior Esquerdo -->
+      <path d="M 0 0 L 665 0 C 575 52, 465 55, 375 22 C 265 82, 145 198, 0 205 Z" fill="url(#topMidWave)" />
+      <path d="M 0 0 L 455 0 C 345 48, 210 35, 115 95 C 58 132, 24 168, 0 185 Z" fill="url(#topDarkWave)" />
+
+      <!-- Canto Inferior Direito -->
+      <path d="M 885 900 C 1020 795, 1185 835, 1315 785 C 1435 738, 1515 662, 1600 662 L 1600 900 Z" fill="url(#bottomLightWave)" />
+      <path d="M 1085 900 C 1195 832, 1335 848, 1445 782 C 1515 740, 1558 708, 1600 708 L 1600 900 Z" fill="url(#bottomDarkWave)" />
+
+      <!-- 4. TIPOGRAFIA PRINCIPAL: "ALERTA VEGETAL" -->
+      <g>
+        <!-- Palavra ALERTA -->
+        <text x="252" y="458" class="brand-title" font-size="162">ALERTA</text>
+
+        <!-- Duas gotas/traços de destaque ao lado do "A" de ALERTA -->
+        <g fill="#1d821a">
+          <path d="M 822 182 C 812 172, 824 160, 836 170 L 875 215 C 882 224, 872 234, 862 226 Z" />
+          <path d="M 795 232 C 782 232, 780 254, 795 256 L 855 262 C 866 263, 868 248, 856 244 Z" />
+        </g>
+
+        <!-- Palavra VEGETAL -->
+        <text x="246" y="662" class="brand-title" font-size="228">VEGETAL</text>
+
+        <!-- Linha curva / sorriso verde abaixo de VEGETAL -->
+        <path
+          d="M 278 728 C 520 676, 695 725, 922 722 C 1085 720, 1215 695, 1315 725 C 1205 712, 1080 742, 918 742 C 690 742, 515 694, 278 728 Z"
+          fill="#268c21"
+        />
+
+        <!-- Folha esquerda do sublinhado -->
+        <g transform="translate(182, 608)">
+          <path
+            d="M 122 104 C 65 112, 18 75, 4 12 C 68 14, 114 48, 122 104 Z"
+            fill="#289122"
+          />
+          <path
+            d="M 118 100 Q 68 62 24 28"
+            stroke="#f8fcf5"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            fill="none"
+          />
+        </g>
+
+        <!-- Folha direita do sublinhado -->
+        <g transform="translate(1322, 636)">
+          <path
+            d="M 4 82 C 55 86, 94 56, 104 4 C 52 8, 14 36, 4 82 Z"
+            fill="#289122"
+          />
+          <path
+            d="M 8 78 Q 48 48 84 18"
+            stroke="#f8fcf5"
+            stroke-width="4"
+            stroke-linecap="round"
+            fill="none"
+          />
+        </g>
+      </g>
+
+      <!-- 5. ILUSTRAÇÃO CARTOON DOS VEGETAIS (Rabanete, Maçã Verde e Cenoura) -->
+      <g filter="url(#vegShadow)" stroke="#164913" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+        
+        <!-- A) RABANETE (atrás à esquerda) -->
+        <g>
+          <!-- Folhagem ondulada do rabanete -->
+          <path
+            d="M 1035 305
+               C 995 315, 965 295, 965 268
+               C 932 268, 912 242, 922 215
+               C 902 195, 915 162, 945 162
+               C 948 135, 982 125, 1002 145
+               C 1012 112, 1055 108, 1068 140
+               C 1098 138, 1118 168, 1102 195
+               C 1122 215, 1112 248, 1085 255
+               C 1085 280, 1062 300, 1035 305 Z"
+            fill="url(#leafTopGrad)"
+          />
+          <!-- Nervuras internas das folhas do rabanete -->
+          <path d="M 1045 275 Q 1022 215 985 175" fill="none" stroke="#164913" stroke-width="7.5" />
+          <path d="M 1062 268 Q 1058 205 1048 158" fill="none" stroke="#164913" stroke-width="7.5" />
+          <path d="M 1020 278 Q 982 248 955 225" fill="none" stroke="#164913" stroke-width="7" />
+
+          <!-- Bulbo vermelho-rosado do rabanete -->
+          <path
+            d="M 1032 325
+               C 1030 272, 1082 242, 1132 256
+               C 1182 270, 1205 325, 1182 372
+               C 1160 415, 1105 422, 1068 395
+               C 1042 376, 1033 352, 1032 325 Z"
+            fill="url(#radishGrad)"
+          />
+          <!-- Brilho sutil no rabanete -->
+          <path
+            d="M 1056 322 C 1058 296, 1078 280, 1102 278"
+            fill="none"
+            stroke="#ff8a96"
+            stroke-width="7"
+          />
+        </g>
+
+        <!-- B) MAÇÃ VERDE (atrás à direita) -->
+        <g>
+          <!-- Corpo da maçã -->
+          <path
+            d="M 1218 228
+               C 1182 212, 1122 222, 1122 292
+               C 1122 365, 1172 415, 1218 408
+               C 1265 415, 1315 365, 1315 292
+               C 1315 222, 1255 212, 1218 228 Z"
+            fill="url(#appleGrad)"
+          />
+          <!-- Curva da cavidade do cabo -->
+          <path
+            d="M 1196 232 Q 1218 244 1240 232"
+            fill="none"
+            stroke="#164913"
+            stroke-width="8"
+          />
+          <!-- Cabo da maçã -->
+          <path
+            d="M 1218 232 Q 1222 198 1248 182"
+            fill="none"
+            stroke="#2a5718"
+            stroke-width="11"
+          />
+          <!-- Folha da maçã -->
+          <path
+            d="M 1218 214 C 1215 178, 1190 160, 1162 162 C 1164 192, 1186 212, 1218 214 Z"
+            fill="#6cc435"
+          />
+          <!-- Reflexo branco brilhante na maçã -->
+          <path
+            d="M 1148 282 C 1148 258, 1164 244, 1184 242"
+            fill="none"
+            stroke="#f7ffe8"
+            stroke-width="9"
+          />
+        </g>
+
+        <!-- C) CENOURA (em primeiro plano na horizontal) -->
+        <g>
+          <!-- Folhagem frondosa da cenoura (lado direito) -->
+          <path
+            d="M 1218 378
+               C 1222 342, 1255 332, 1272 355
+               C 1295 342, 1328 362, 1318 392
+               C 1342 405, 1335 442, 1305 445
+               C 1308 475, 1272 488, 1252 465
+               C 1235 480, 1210 465, 1215 442 Z"
+            fill="#68c234"
+          />
+
+          <!-- Corpo laranja da cenoura -->
+          <path
+            d="M 962 458
+               C 956 445, 975 432, 1018 415
+               C 1085 388, 1148 362, 1192 362
+               C 1232 362, 1248 415, 1232 452
+               C 1218 476, 1168 476, 1092 474
+               C 1018 472, 968 470, 962 458 Z"
+            fill="url(#carrotGrad)"
+          />
+
+          <!-- Ranhuras características da cenoura -->
+          <path d="M 1162 368 Q 1156 392 1164 412" fill="none" stroke="#b84606" stroke-width="7.5" />
+          <path d="M 1115 470 Q 1110 445 1118 426" fill="none" stroke="#b84606" stroke-width="7.5" />
+          <path d="M 1068 398 Q 1064 418 1070 434" fill="none" stroke="#b84606" stroke-width="7" />
+          <path d="M 1022 468 Q 1018 448 1024 436" fill="none" stroke="#b84606" stroke-width="6.5" />
+        </g>
+
+      </g>
+    </svg>

@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperação de senha - Alerta Vegetal</title>
+</head>
+
+<body style="
+    margin: 0;
+    padding: 30px 12px;
+    background-color: #edf3ed;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #26382b;
+">
+
+<table role="presentation" width="100%" cellspacing="0"
+       cellpadding="0" border="0">
+<tr>
+<td align="center">
+
+<table role="presentation" width="100%" cellspacing="0"
+       cellpadding="0" border="0" style="
+    max-width: 560px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+">
+
+    <!-- BANNER -->
+    <tr>
+        <td align="center" style="padding: 0;">
+            <img
+                src="{{ banner_url }}"
+                alt="Alerta Vegetal"
+                width="560"
+                border="0"
+                style="
+                    display: block;
+                    width: 100%;
+                    max-width: 560px;
+                    height: auto;
+                    border: 0;
+                "
+            >
+        </td>
+    </tr>
+
+    <!-- CONTEÚDO -->
+    <tr>
+        <td style="padding: 35px 30px;">
+
+            <h2 style="
+                color: #245b3b;
+                font-size: 24px;
+                margin: 0 0 22px;
+                text-align: center;
+            ">
+                Esqueceu sua senha? 🌿
+            </h2>
+
+            <p style="
+                font-size: 15px;
+                line-height: 1.7;
+                color: #536257;
+            ">
+                Olá, <strong>{{ nome }}</strong>!
+            </p>
+
+            <p style="
+                font-size: 15px;
+                line-height: 1.7;
+                color: #536257;
+            ">
+                Recebemos uma solicitação para redefinir
+                a senha da sua conta no <strong>Alerta Vegetal</strong>.
+            </p>
+
+            <p style="
+                font-size: 15px;
+                line-height: 1.7;
+                color: #536257;
+            ">
+                Não se preocupe! É muito simples criar uma nova senha.
+                Basta clicar no botão abaixo:
+            </p>
+
+            <!-- BOTÃO DE RECUPERAÇÃO -->
+            <table role="presentation" width="100%"
+                   cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                    <td align="center" style="padding: 25px 0;">
+
+                        <a href="{{ link_recuperacao }}"
+                           target="_blank"
+                           style="
+                                display: inline-block;
+                                background-color: #27834d;
+                                color: #ffffff;
+                                text-decoration: none;
+                                font-size: 15px;
+                                font-weight: bold;
+                                padding: 17px 32px;
+                                border-radius: 8px;
+                                text-align: center;
+                           ">
+                            REDEFINIR MINHA SENHA
+                        </a>
+
+                    </td>
+                </tr>
+            </table>
+
+            <p style="
+                font-size: 13px;
+                line-height: 1.7;
+                color: #718075;
+                text-align: center;
+            ">
+                🔒 Por segurança, este link é válido por
+                <strong>1 hora</strong>.
+            </p>
+
+            <p style="
+                font-size: 13px;
+                line-height: 1.7;
+                color: #718075;
+            ">
+                Se você não solicitou essa alteração,
+                basta ignorar este e-mail.
+                Sua senha continuará a mesma.
+            </p>
+
+            <p style="
+                font-size: 13px;
+                line-height: 1.7;
+                color: #718075;
+            ">
+                Caso o botão não funcione, tente copiar o endereço
+                do link e abri-lo diretamente no navegador.
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- RODAPÉ -->
+    <tr>
+        <td align="center" style="
+            background-color: #f5f8f5;
+            padding: 24px;
+            border-top: 1px solid #e5ece5;
+        ">
+
+            <p style="
+                margin: 0;
+                color: #718075;
+                font-size: 12px;
+            ">
+                <strong>Alerta Vegetal © 2026</strong>
+            </p>
+
+            <p style="
+                margin: 8px 0 0;
+                color: #91a096;
+                font-size: 11px;
+            ">
+                Cuidando da natureza, uma atitude de cada vez. 🌱
+            </p>
+
+        </td>
+    </tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>

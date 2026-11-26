@@ -1,8 +1,16 @@
 
+
+import os
 from datetime import date
 
 import mysql.connector
 from mysql.connector import Error
+
+from itsdangerous import (
+    URLSafeTimedSerializer,
+    BadSignature,
+    SignatureExpired
+)
 
 from flask import (
     Flask,
@@ -15,11 +23,62 @@ from flask import (
     jsonify
 )
 
+from flask_mail import Mail, Message
+from dotenv import load_dotenv
+from werkzeug.security import generate_password_hash, check_password_hash
+
 from config import DB_CONFIG
 
 
+# =====================================================
+# CARREGAR VARIÁVEIS DE AMBIENTE
+# =====================================================
+
+load_dotenv()
+
+
+# =====================================================
+# CONFIGURAÇÃO DO FLASK
+# =====================================================
+
 app = Flask(__name__)
-app.secret_key = "alerta-vegetal-chave-local"
+
+app.secret_key = os.getenv("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError(
+        "ERRO: SECRET_KEY não encontrada no arquivo .env"
+    )
+
+
+# =====================================================
+# CONFIGURAÇÃO DO TOKEN DE RECUPERAÇÃO
+# =====================================================
+
+serializer = URLSafeTimedSerializer(app.secret_key)
+
+
+# =====================================================
+# CONFIGURAÇÃO DO ENVIO DE E-MAIL
+# =====================================================
+
+app.config["MAIL_SERVER"] = "smtp.gmail.com"
+app.config["MAIL_PORT"] = 587
+app.config["MAIL_USE_TLS"] = True
+app.config["MAIL_USE_SSL"] = False
+
+app.config["MAIL_USERNAME"] = os.getenv("MAIL_USERNAME")
+app.config["MAIL_PASSWORD"] = os.getenv("MAIL_PASSWORD")
+
+app.config["MAIL_DEFAULT_SENDER"] = os.getenv("MAIL_USERNAME")
+
+mail = Mail(app)
+
+
+# Verificação das configurações
+print("GMAIL CONFIGURADO:", bool(os.getenv("MAIL_USERNAME")))
+print("SENHA DO GMAIL CONFIGURADA:", bool(os.getenv("MAIL_PASSWORD")))
+print("SECRET_KEY CONFIGURADA:", bool(app.secret_key))
 
 
 # =====================================================
@@ -797,9 +856,194 @@ def api_aproveitar_vegetal(id_vegetal):
         if conexao is not None and conexao.is_connected():
             conexao.close()
 
-@app.route("/esqueceu-senha")
+
+@app.route("/esqueceu-senha", methods=["GET", "POST"])
 def esqueceu_senha():
-    return render_template("esqueceu_senha.html")
+
+    if request.method == "GET":
+        return render_template("esqueceu_senha.html")
+
+    email = request.form.get("email", "").strip().lower()
+
+    if not email:
+        flash("Informe seu e-mail.", "erro")
+        return redirect(url_for("esqueceu_senha"))
+
+    try:
+        usuario = consultar_um(
+            """
+            SELECT id_usuario, nome, email
+            FROM usuario
+            WHERE email = %s
+            """,
+            (email,)
+        )
+
+        # Não revelar se o e-mail está cadastrado.
+        if usuario:
+            token = serializer.dumps(
+                {"id_usuario": usuario["id_usuario"]},
+                salt="recuperacao-senha"
+            )
+
+            link_recuperacao = url_for(
+                "redefinir_senha",
+                token=token,
+                _external=True
+            )
+
+            banner_url = url_for(
+                "static",
+                filename="img/banner-alerta-vegetal.png",
+                _external=True
+            )
+
+            mensagem = Message(
+                subject="🌿 Recuperação de senha - Alerta Vegetal",
+                recipients=[usuario["email"]]
+            )
+
+            mensagem.body = (
+                f"Olá, {usuario['nome']}! "
+                "Acesse o link abaixo para redefinir sua senha: "
+                f"{link_recuperacao}"
+            )
+
+            mensagem.html = render_template(
+                "emails/recuperacao.html",
+                nome=usuario["nome"],
+                link_recuperacao=link_recuperacao,
+                banner_url=banner_url
+            )
+
+            mail.send(mensagem)
+
+        flash(
+            "Se o e-mail estiver cadastrado, você receberá "
+            "as instruções de recuperação.",
+            "sucesso"
+        )
+
+        return redirect(url_for("esqueceu_senha"))
+
+    except Exception as erro:
+        print("ERRO NA RECUPERAÇÃO DE SENHA:", repr(erro))
+        flash(
+            "Não foi possível enviar o e-mail. Tente novamente.",
+            "erro"
+        )
+        return redirect(url_for("esqueceu_senha"))
+
+
+# =====================================================
+# REDEFINIR SENHA
+# =====================================================
+
+@app.route("/redefinir-senha/<token>", methods=["GET", "POST"])
+def redefinir_senha(token):
+
+    # Verificar validade do token
+    try:
+        dados = serializer.loads(
+            token,
+            salt="recuperacao-senha",
+            max_age=3600
+        )
+
+        id_usuario = dados["id_usuario"]
+
+    except SignatureExpired:
+        flash(
+            "O link de recuperação expirou. Solicite outro e-mail.",
+            "erro"
+        )
+        return redirect(url_for("esqueceu_senha"))
+
+    except (BadSignature, KeyError):
+        flash("Link de recuperação inválido.", "erro")
+        return redirect(url_for("esqueceu_senha"))
+
+    # Verificar se o usuário existe
+    try:
+        usuario = consultar_um(
+            """
+            SELECT id_usuario
+            FROM usuario
+            WHERE id_usuario = %s
+            """,
+            (id_usuario,)
+        )
+
+        if not usuario:
+            flash("Usuário não encontrado.", "erro")
+            return redirect(url_for("esqueceu_senha"))
+
+    except Error as erro:
+        print("ERRO AO VERIFICAR USUÁRIO:", repr(erro))
+        flash("Não foi possível verificar sua conta.", "erro")
+        return redirect(url_for("esqueceu_senha"))
+
+    # Abrir página
+    if request.method == "GET":
+        return render_template("redefinir_senha.html")
+
+    # Receber nova senha
+    senha = request.form.get("senha", "")
+    confirmar_senha = request.form.get("confirmar_senha", "")
+
+    if not senha or not confirmar_senha:
+        flash("Preencha todos os campos.", "erro")
+        return redirect(url_for("redefinir_senha", token=token))
+
+    if senha != confirmar_senha:
+        flash("As senhas não coincidem.", "erro")
+        return redirect(url_for("redefinir_senha", token=token))
+
+    if len(senha) < 4:
+        flash("A senha deve ter pelo menos 4 caracteres.", "erro")
+        return redirect(url_for("redefinir_senha", token=token))
+
+    # Salvar nova senha
+    try:
+        executar(
+            """
+            UPDATE usuario
+            SET senha = %s
+            WHERE id_usuario = %s
+            """,
+            (senha, id_usuario)
+        )
+
+        flash(
+            "Senha redefinida com sucesso! Faça seu login.",
+            "sucesso"
+        )
+
+        return redirect(url_for("login"))
+
+    except Error as erro:
+        print("ERRO AO REDEFINIR SENHA:", repr(erro))
+        flash("Não foi possível alterar sua senha.", "erro")
+        return redirect(url_for("redefinir_senha", token=token))
+
+
+@app.route('/teste-email')
+def teste_email():
+
+    try:
+        mensagem = Message(
+            subject='Teste do Alerta Vegetal',
+            recipients=['enzo.barbado@escola.pr.gov.br'],
+            body='Olá! Teste de envio do Alerta Vegetal!'
+        )
+
+        mail.send(mensagem)
+
+        return 'E-mail enviado com sucesso!'
+
+    except Exception as erro:
+        print("ERRO AO ENVIAR EMAIL:", repr(erro))
+        return f"Erro ao enviar e-mail: {erro}", 500
 
 if __name__ == "__main__":
     app.run(debug=True)
