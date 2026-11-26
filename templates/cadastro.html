@@ -193,12 +193,143 @@ body {
                        required>
             </div>
 
-            <div class="input-field">
-                <input type="tel"
-                       name="telefone"
-                       placeholder="📞Telefone (opcional)"
-                       maxlength="20">
-            </div>
+  
+<div class="input-field telefone-field">
+    <select id="pais" name="pais">
+        <option value="54">🇦🇷 +54</option>
+        <option value="61">🇦🇺 +61</option>
+        <option value="43">🇦🇹 +43</option>
+        <option value="32">🇧🇪 +32</option>
+        <option value="591">🇧🇴 +591</option>
+        <option value="55" selected>🇧🇷 +55</option>
+        <option value="1">🇨🇦 +1</option>
+        <option value="56">🇨🇱 +56</option>
+        <option value="86">🇨🇳 +86</option>
+        <option value="57">🇨🇴 +57</option>
+        <option value="82">🇰🇷 +82</option>
+        <option value="20">🇪🇬 +20</option>
+        <option value="971">🇦🇪 +971</option>
+        <option value="593">🇪🇨 +593</option>
+        <option value="34">🇪🇸 +34</option>
+        <option value="63">🇵🇭 +63</option>
+        <option value="33">🇫🇷 +33</option>
+        <option value="30">🇬🇷 +30</option>
+        <option value="91">🇮🇳 +91</option>
+        <option value="62">🇮🇩 +62</option>
+        <option value="972">🇮🇱 +972</option>
+        <option value="39">🇮🇹 +39</option>
+        <option value="81">🇯🇵 +81</option>
+        <option value="60">🇲🇾 +60</option>
+        <option value="52">🇲🇽 +52</option>
+        <option value="31">🇳🇱 +31</option>
+        <option value="64">🇳🇿 +64</option>
+        <option value="51">🇵🇪 +51</option>
+        <option value="48">🇵🇱 +48</option>
+        <option value="351">🇵🇹 +351</option>
+        <option value="595">🇵🇾 +595</option>
+        <option value="44">🇬🇧 +44</option>
+        <option value="7">🇷🇺 +7</option>
+        <option value="966">🇸🇦 +966</option>
+        <option value="65">🇸🇬 +65</option>
+        <option value="27">🇿🇦 +27</option>
+        <option value="66">🇹🇭 +66</option>
+        <option value="90">🇹🇷 +90</option>
+        <option value="598">🇺🇾 +598</option>
+        <option value="84">🇻🇳 +84</option>
+        <option value="41">🇨🇭 +41</option>
+        <option value="49">🇩🇪 +49</option>
+        <option value="353">🇮🇪 +353</option>
+    </select>
+
+    <input
+        type="tel"
+        id="telefone"
+        name="telefone"
+        placeholder="(41) 99999-9999"
+        inputmode="numeric"
+        maxlength="15"
+    >
+</div>
+
+<style>
+.telefone-field {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+}
+
+.telefone-field select {
+    width: 115px;
+    min-width: 115px;
+    padding: 12px 8px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+}
+
+.telefone-field input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.telefone-field select:focus,
+.telefone-field input:focus {
+    border-color: #007bff;
+}
+</style>
+
+<script>
+
+const telefone = document.getElementById("telefone");
+const pais = document.getElementById("pais");
+
+telefone.addEventListener("input", function () {
+    let numeros = this.value.replace(/\D/g, "");
+
+    if (pais.value === "55") {
+        numeros = numeros.slice(0, 11);
+
+        let formatado = "";
+
+        if (numeros.length > 0) {
+            formatado = "(" + numeros.slice(0, 2);
+
+            if (numeros.length >= 2) {
+                formatado += ")";
+            }
+        }
+
+        if (numeros.length > 2) {
+            formatado += " " + numeros.slice(2);
+        }
+
+        if (numeros.length > 7) {
+            if (numeros.length === 11) {
+                formatado = "(" + numeros.slice(0, 2) + ") " +
+                    numeros.slice(2, 7) + "-" + numeros.slice(7);
+            } else if (numeros.length === 10) {
+                formatado = "(" + numeros.slice(0, 2) + ") " +
+                    numeros.slice(2, 6) + "-" + numeros.slice(6);
+            }
+        }
+
+        this.value = formatado;
+    } else {
+        this.value = numeros.slice(0, 15);
+    }
+});
+
+</script>
 
             <div class="input-field">
                 <input type="password"
