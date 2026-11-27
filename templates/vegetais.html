@@ -610,10 +610,7 @@
         { id: 1, nome: "Maria Oliveira", telefone: "4459978677", email: "maria@gmail.com", endereco: "Rua Paraná, 200" },
         { id: 2, nome: "Joao Santos", telefone: "4459967898", email: "joao@gmail.com", endereco: "Rua Brasil, 300" }
       ],
-      desperdicios: [
-        { id: 1, vegetal: "Alface", motivo: "Passou da validade", quantidade_perdida: 3, data_perda: "2026-09-25" },
-        { id: 2, vegetal: "Banana", motivo: "Amadurecimento excessivo", quantidade_perdida: 4, data_perda: "2026-09-26" }
-      ]
+      desperdicios: []
     };
 
     function getRelativeDate(daysOffset) {
@@ -622,12 +619,37 @@
       return d.toISOString().split('T')[0];
     }
 
-    let vegetables = [
-      { id: '1', name: 'Alface', buyDate: getRelativeDate(-2), expDate: getRelativeDate(1), quantity: 5, estado: 'Bom' },
-      { id: '2', name: 'Tomate', buyDate: getRelativeDate(-1), expDate: getRelativeDate(4), quantity: 10, estado: 'Bom' },
-      { id: '3', name: 'Banana', buyDate: getRelativeDate(-3), expDate: getRelativeDate(0), quantity: 8, estado: 'Estragado' },
-      { id: '4', name: 'Cenoura', buyDate: getRelativeDate(-1), expDate: getRelativeDate(8), quantity: 12, estado: 'Bom' }
-    ];
+    let vegetables = [];
+
+    // CARREGAR VEGETAIS DO MYSQL
+async function carregarVegetais() {
+  try {
+    const resposta = await fetch('/api/vegetais');
+
+    if (!resposta.ok) {
+      throw new Error('Erro ao buscar vegetais.');
+    }
+
+    const dados = await resposta.json();
+
+    vegetables = dados.map(item => ({
+      id: String(item.id),
+      name: item.nome,
+      buyDate: item.dataCompra,
+      expDate: item.dataValidade,
+      quantity: item.quantidade,
+      estado: item.estado
+    }));
+
+    renderVegetables();
+    renderCalendar();
+    updateDashboardCounts();
+
+  } catch (erro) {
+    console.error('Erro ao carregar vegetais:', erro);
+    alert('Não foi possível carregar seus vegetais.');
+  }
+}
 
     // NAVEGAÇÃO ENTRE ABAS
     function trocarAba(nome) {
@@ -1138,9 +1160,9 @@
       });
     }
 
-    // INICIALIZAÇÃO
-    document.addEventListener('DOMContentLoaded', () => {
-      updateDashboardCounts();
-    });
+// INICIALIZAÇÃO
+document.addEventListener('DOMContentLoaded', () => {
+  carregarVegetais();
+});
   </script>
 {% endblock %}

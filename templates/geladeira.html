@@ -421,15 +421,32 @@
 
   <!-- Lógica Javascript Reativa -->
   <script>
-    let vegetais = [
-      { id: 1, nome: "Tomate", categoria: "Legumes", quantidade: "2 un", dataValidade: "2026-10-25" },
-      { id: 2, nome: "Alface", categoria: "Verduras", quantidade: "1 un", dataValidade: "2026-10-27" },
-      { id: 3, nome: "Cenoura", categoria: "Legumes", quantidade: "500g", dataValidade: "2026-11-02" }
-    ];
+    let vegetais = [];
 
-    let totalAproveitados = 12;
-    let totalEstragados = 3;
+    let totalAproveitados = 0;
+    let totalEstragados = 0;
     let mesAtual = new Date(2026, 9, 1);
+
+
+async function carregarVegetais() {
+  try {
+    const resposta = await fetch('/api/vegetais');
+
+    if (!resposta.ok) {
+      throw new Error('Erro ao buscar vegetais.');
+    }
+
+    vegetais = await resposta.json();
+
+    carregarGeladeira();
+    carregarCalendario();
+
+  } catch (erro) {
+    console.error('Erro ao carregar vegetais:', erro);
+    alert('Não foi possível carregar seus vegetais.');
+  }
+}
+
 
     // Troca de Abas
     function trocarAba(nome) {
@@ -494,40 +511,109 @@
     }
 
     // Ações do Alimento
-    function consumirItem(id) {
-      const item = vegetais.find(v => v.id === id);
-      if (item) {
-        const dias = calcularDias(item.dataValidade);
-        if (dias >= 0) totalAproveitados++;
-        else totalEstragados++;
+    
+async function consumirItem(id) {
+  const confirmar = confirm(
+    'Deseja registrar o destino deste alimento?'
+  );
 
-        vegetais = vegetais.filter(v => v.id !== id);
-        carregarGeladeira();
-        carregarImpacto();
-      }
+  if (!confirmar) return;
+
+  try {
+    const resposta = await fetch(
+      `/api/vegetais/${id}/aproveitar`,
+      { method: 'POST' }
+    );
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      alert(dados.erro || 'Não foi possível processar o alimento.');
+      return;
     }
 
-    function excluirItem(id) {
-      vegetais = vegetais.filter(v => v.id !== id);
-      carregarGeladeira();
+    alert(dados.mensagem);
+
+    await carregarVegetais();
+    await carregarImpacto();
+
+  } catch (erro) {
+    console.error('Erro ao processar alimento:', erro);
+    alert('Erro de comunicação com o servidor.');
+  }
+}
+
+
+    async function excluirItem(id) {
+  if (!confirm('Deseja realmente remover este vegetal?')) {
+    return;
+  }
+
+  try {
+    const resposta = await fetch(`/api/vegetais/${id}`, {
+      method: 'DELETE'
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      alert(dados.erro || 'Não foi possível remover.');
+      return;
     }
+
+    alert(dados.mensagem);
+    await carregarVegetais();
+    await carregarImpacto();
+
+  } catch (erro) {
+    console.error('Erro ao excluir:', erro);
+    alert('Erro de comunicação com o servidor.');
+  }
+}
 
     // Formulário de Cadastro
-    function salvarItem(e) {
-      e.preventDefault();
-      const novo = {
-        id: Date.now(),
-        nome: document.getElementById('nome').value,
-        categoria: document.getElementById('categoria').value,
-        quantidade: document.getElementById('quantidade').value,
-        dataValidade: document.getElementById('dataValidade').value
-      };
+    
+async function salvarItem(e) {
+  e.preventDefault();
 
-      vegetais.push(novo);
-      document.getElementById('formAlimento').reset();
-      carregarGeladeira();
-      trocarAba('geladeira');
+  const novo = {
+    nome: document.getElementById('nome').value.trim(),
+    categoria: document.getElementById('categoria').value,
+    quantidade: Number(document.getElementById('quantidade').value),
+    dataCompra: document.getElementById('dataArmazenamento').value,
+    dataValidade: document.getElementById('dataValidade').value,
+    estado: "Bom"
+  };
+
+  try {
+    const resposta = await fetch('/api/vegetais', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(novo)
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      alert(dados.erro || 'Não foi possível cadastrar.');
+      return;
     }
+
+    alert('Vegetal cadastrado com sucesso!');
+
+    document.getElementById('formAlimento').reset();
+
+    await carregarVegetais();
+    trocarAba('geladeira');
+
+  } catch (erro) {
+    console.error('Erro ao salvar:', erro);
+    alert('Erro de comunicação com o servidor.');
+  }
+}
+
 
     // Calendário
     function mudarMes(delta) {
@@ -601,33 +687,50 @@
       });
     }
 
-    // Impacto
-    function carregarImpacto() {
-      document.getElementById('numAproveitados').textContent = totalAproveitados;
+   
+// Impacto - dados reais do banco
+async function carregarImpacto() {
+  try {
+    const resposta = await fetch('/api/impacto');
 
-      const co2 = (totalAproveitados * 0.8).toFixed(1);
-      const kg = (totalAproveitados * 0.12).toFixed(1);
-
-      document.getElementById('valCo2').textContent = co2;
-      document.getElementById('valKg').textContent = kg;
-
-      const total = totalAproveitados + totalEstragados;
-      const pctAproveitada = total > 0 ? Math.round((totalAproveitados / total) * 100) : 100;
-      const pctDesperdicio = total > 0 ? Math.round(((total - totalEstragados) / total) * 100) : 100;
-
-      document.getElementById('pctAproveitado').textContent = `${pctAproveitada}%`;
-      document.getElementById('pctDesperdicio').textContent = `${pctDesperdicio}%`;
-
-      document.getElementById('svgAproveitado').setAttribute('stroke-dasharray', `${pctAproveitada}, 100`);
-      document.getElementById('svgDesperdicio').setAttribute('stroke-dasharray', `${pctDesperdicio}, 100`);
+    if (!resposta.ok) {
+      throw new Error('Não foi possível buscar os dados.');
     }
 
-    window.onload = function() {
-      const hoje = new Date().toISOString().split('T')[0];
-      document.getElementById('dataArmazenamento').value = hoje;
-      carregarGeladeira();
-      carregarImpacto();
-    };
+    const dados = await resposta.json();
+
+    const aproveitados = dados.totalAproveitados;
+    const perdidos = dados.totalEstragados;
+    const total = dados.totalRegistrado;
+
+    const pctAproveitada = dados.percentualAproveitamento;
+    const pctDesperdicio = total > 0
+      ? Math.round((perdidos / total) * 100)
+      : 0;
+
+    document.getElementById('numAproveitados').textContent = aproveitados;
+    document.getElementById('valCo2').textContent = perdidos;
+    document.getElementById('valKg').textContent = total;
+
+    document.getElementById('pctAproveitado').textContent =
+      `${pctAproveitada}%`;
+
+    document.getElementById('pctDesperdicio').textContent =
+      `${pctDesperdicio}%`;
+
+    document.getElementById('svgAproveitado').setAttribute(
+      'stroke-dasharray', `${pctAproveitada}, 100`
+    );
+
+    document.getElementById('svgDesperdicio').setAttribute(
+      'stroke-dasharray', `${pctDesperdicio}, 100`
+    );
+
+  } catch (erro) {
+    console.error('Erro ao carregar impacto:', erro);
+  }
+}
+
   </script>
 </body>
 </html>
