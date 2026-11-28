@@ -1,5 +1,4 @@
 
-
 import os
 from datetime import date
 
@@ -25,13 +24,12 @@ from flask import (
 
 from flask_mail import Mail, Message
 from dotenv import load_dotenv
-from werkzeug.security import generate_password_hash, check_password_hash
 
 from config import DB_CONFIG
 
 
 # =====================================================
-# CARREGAR VARIÁVEIS DE AMBIENTE
+# VARIÁVEIS DE AMBIENTE
 # =====================================================
 
 load_dotenv()
@@ -45,6 +43,15 @@ app = Flask(__name__)
 
 app.secret_key = os.getenv("SECRET_KEY")
 
+# CONFIGURAÇÃO DA SESSÃO
+app.config.update(
+    SESSION_PERMANENT=False,
+    SESSION_COOKIE_NAME="alerta_vegetal_session",
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=False
+)
+
 if not app.secret_key:
     raise RuntimeError(
         "ERRO: SECRET_KEY não encontrada no arquivo .env"
@@ -52,30 +59,26 @@ if not app.secret_key:
 
 
 # =====================================================
-# CONFIGURAÇÃO DO TOKEN DE RECUPERAÇÃO
+# TOKEN DE RECUPERAÇÃO DE SENHA
 # =====================================================
 
 serializer = URLSafeTimedSerializer(app.secret_key)
 
 
 # =====================================================
-# CONFIGURAÇÃO DO ENVIO DE E-MAIL
+# CONFIGURAÇÃO DE E-MAIL
 # =====================================================
 
 app.config["MAIL_SERVER"] = "smtp.gmail.com"
 app.config["MAIL_PORT"] = 587
 app.config["MAIL_USE_TLS"] = True
 app.config["MAIL_USE_SSL"] = False
-
 app.config["MAIL_USERNAME"] = os.getenv("MAIL_USERNAME")
 app.config["MAIL_PASSWORD"] = os.getenv("MAIL_PASSWORD")
-
 app.config["MAIL_DEFAULT_SENDER"] = os.getenv("MAIL_USERNAME")
 
 mail = Mail(app)
 
-
-# Verificação das configurações
 print("GMAIL CONFIGURADO:", bool(os.getenv("MAIL_USERNAME")))
 print("SENHA DO GMAIL CONFIGURADA:", bool(os.getenv("MAIL_PASSWORD")))
 print("SECRET_KEY CONFIGURADA:", bool(app.secret_key))
@@ -97,7 +100,6 @@ def consultar_um(sql, parametros=()):
         conexao = obter_conexao()
         cursor = conexao.cursor(dictionary=True)
         cursor.execute(sql, parametros)
-
         return cursor.fetchone()
 
     finally:
@@ -116,7 +118,6 @@ def consultar_todos(sql, parametros=()):
         conexao = obter_conexao()
         cursor = conexao.cursor(dictionary=True)
         cursor.execute(sql, parametros)
-
         return cursor.fetchall()
 
     finally:
@@ -136,7 +137,6 @@ def executar(sql, parametros=()):
         cursor = conexao.cursor()
         cursor.execute(sql, parametros)
         conexao.commit()
-
         return cursor.lastrowid
 
     except Error:
@@ -152,10 +152,8 @@ def executar(sql, parametros=()):
             conexao.close()
 
 
-
-#
 # =====================================================
-# CONTROLE DE LOGIN E CADASTRO
+# FUNÇÕES AUXILIARES
 # =====================================================
 
 def exigir_login():
@@ -166,74 +164,170 @@ def exigir_login():
     return True
 
 
-# PÁGINA INICIAL: CADASTRO
+def api_exigir_login():
+    if "id_usuario" not in session:
+        return jsonify({"erro": "Faça login novamente."}), 401
+
+    return None
+
+
+def converter_data(valor):
+    if not valor:
+        return None
+
+    if isinstance(valor, date):
+        return valor
+
+    return date.fromisoformat(str(valor)[:10])
+
+
+def determinar_estado(data_validade):
+    """
+    Calcula o estado do vegetal conforme os dias restantes.
+    """
+
+    if not data_validade:
+        return "Sem validade"
+
+    dias = (data_validade - date.today()).days
+
+    if dias < 0:
+        return "Vencido"
+    elif dias <= 2:
+        return "Atenção Crítica"
+    elif dias <= 5:
+        return "Consumir em Breve"
+    else:
+        return "Fresco & Seguro"
+
+
+def obter_dados_vegetal(dados):
+    """
+    Recebe os dados enviados pelo formulário ou JavaScript.
+    Aceita nomes de datas em snake_case e camelCase.
+    """
+
+    nome = str(dados.get("nome", "")).strip()
+
+    categoria = (
+        str(dados.get("categoria") or "Geral").strip()
+        or "Geral"
+    )
+
+    data_compra = (
+        dados.get("data_compra")
+        or dados.get("dataCompra")
+        or None
+    )
+
+    data_validade = (
+        dados.get("data_validade")
+        or dados.get("dataValidade")
+        or None
+    )
+
+    quantidade = int(dados.get("quantidade", 0))
+
+    data_compra = converter_data(data_compra)
+    data_validade = converter_data(data_validade)
+
+    if not nome:
+        raise ValueError("Informe o nome do vegetal.")
+
+    if quantidade < 0:
+        raise ValueError("A quantidade não pode ser negativa.")
+
+    if data_compra and data_validade:
+        if data_validade < data_compra:
+            raise ValueError(
+                "A validade não pode ser anterior à data de compra."
+            )
+
+    estado = determinar_estado(data_validade)
+
+    return {
+        "nome": nome,
+        "categoria": categoria,
+        "data_compra": data_compra,
+        "data_validade": data_validade,
+        "quantidade": quantidade,
+        "estado": estado
+    }
+
+
+# =====================================================
+# CADASTRO DE USUÁRIO
+# =====================================================
+
 @app.route("/")
 def index():
-    session.clear()
+    if "id_usuario" in session:
+        return redirect(url_for("listar_vegetais"))
+
     return redirect(url_for("cadastro"))
 
 
-# CADASTRAR USUÁRIO
 @app.route("/cadastro", methods=["GET", "POST"])
 def cadastro():
-    if request.method == "GET":
-        return render_template("cadastro.html")
-
-    # Mantenha aqui o restante do código de cadastro.
-
-    # Aqui continua o código que salva o usuário
 
     if "id_usuario" in session:
         return redirect(url_for("listar_vegetais"))
 
-    if request.method == "POST":
+    if request.method == "GET":
+        return render_template("cadastro.html")
 
-        nome = request.form.get("nome", "").strip()
-        email = request.form.get("email", "").strip()
-        senha = request.form.get("senha", "")
-        confirmar_senha = request.form.get("confirmar_senha", "")
-        if not nome or not email or not senha:
-            flash("Preencha os campos obrigatórios.", "erro")
+    nome = request.form.get("nome", "").strip()
+    email = request.form.get("email", "").strip()
+    senha = request.form.get("senha", "")
+    confirmar_senha = request.form.get("confirmar_senha", "")
+
+    if not nome or not email or not senha:
+        flash("Preencha os campos obrigatórios.", "erro")
+        return redirect(url_for("cadastro"))
+
+    if senha != confirmar_senha:
+        flash("As senhas não coincidem.", "erro")
+        return redirect(url_for("cadastro"))
+
+    if len(senha) < 4:
+        flash("A senha deve ter pelo menos 4 caracteres.", "erro")
+        return redirect(url_for("cadastro"))
+
+    try:
+        usuario_existente = consultar_um(
+            "SELECT id_usuario FROM usuario WHERE email = %s",
+            (email,)
+        )
+
+        if usuario_existente:
+            flash("Este e-mail já está cadastrado.", "erro")
             return redirect(url_for("cadastro"))
 
-        if senha != confirmar_senha:
-            flash("As senhas não coincidem.", "erro")
-            return redirect(url_for("cadastro"))
+        executar(
+            """
+            INSERT INTO usuario (nome, email, senha)
+            VALUES (%s, %s, %s)
+            """,
+            (nome, email, senha)
+        )
 
-        if len(senha) < 4:
-            flash("A senha deve ter pelo menos 4 caracteres.", "erro")
-            return redirect(url_for("cadastro"))
+        flash(
+            "Cadastro realizado com sucesso! Faça seu login.",
+            "sucesso"
+        )
 
-        try:
-            usuario_existente = consultar_um(
-                "SELECT id_usuario FROM usuario WHERE email = %s",
-                (email,)
-            )
+        return redirect(url_for("login"))
 
-            if usuario_existente:
-                flash("Este e-mail já está cadastrado.", "erro")
-                return redirect(url_for("cadastro"))
-
-            executar(
-                """
-                INSERT INTO usuario (nome, email, senha)
-                 VALUES (%s, %s, %s)
-                """,
-                (nome, email, senha)
-            )
-
-            flash("Cadastro realizado com sucesso! Faça seu login.", "sucesso")
-            return redirect(url_for("login"))
-
-        except Error as erro:
-            print("ERRO COMPLETO AO CADASTRAR:", repr(erro))
-            flash(f"Erro ao cadastrar: {erro}", "erro")
-            return redirect(url_for("cadastro"))
-
-    return render_template("cadastro.html")
+    except Error as erro:
+        print("ERRO AO CADASTRAR USUÁRIO:", repr(erro))
+        flash("Não foi possível realizar o cadastro.", "erro")
+        return redirect(url_for("cadastro"))
 
 
-# TELA DE LOGIN
+# =====================================================
+# LOGIN
+# =====================================================
+
 @app.route("/login")
 def login():
     if "id_usuario" in session:
@@ -242,7 +336,6 @@ def login():
     return render_template("login.html")
 
 
-# AUTENTICAR USUÁRIO
 @app.route("/login/autenticar", methods=["POST"])
 def autenticar():
 
@@ -264,6 +357,13 @@ def autenticar():
         )
 
         if usuario:
+            # Limpa qualquer sessão anterior
+            session.clear()
+
+            # Cria uma sessão não permanente
+            session.permanent = False
+
+            # Salva os dados do usuário conectado
             session["id_usuario"] = usuario["id_usuario"]
             session["nome_usuario"] = usuario["nome"]
 
@@ -274,28 +374,29 @@ def autenticar():
         return redirect(url_for("login"))
 
     except Error as erro:
-        print("Erro ao autenticar:", erro)
+        print("ERRO AO AUTENTICAR:", repr(erro))
         flash("Não foi possível acessar o banco de dados.", "erro")
         return redirect(url_for("login"))
-    
-    
+
+
 # =====================================================
 # LISTAR USUÁRIOS
 # =====================================================
 
 @app.route("/usuarios")
 def listar_usuarios():
+
     if not exigir_login():
         return redirect(url_for("login"))
 
     try:
-        usuarios = consultar_todos("""
+        usuarios = consultar_todos(
+            """
             SELECT id_usuario, nome, email
             FROM usuario
             ORDER BY id_usuario ASC
-        """)
-
-        print("TOTAL DE USUÁRIOS:", len(usuarios))
+            """
+        )
 
         return render_template(
             "usuarios.html",
@@ -303,54 +404,52 @@ def listar_usuarios():
         )
 
     except Error as erro:
-        print("Erro ao listar usuários:", erro)
+        print("ERRO AO LISTAR USUÁRIOS:", repr(erro))
         flash("Não foi possível carregar os usuários.", "erro")
         return redirect(url_for("listar_vegetais"))
+
+
 # =====================================================
 # LISTAR E PESQUISAR VEGETAIS
 # =====================================================
 
 @app.route("/vegetais")
 def listar_vegetais():
+
     if not exigir_login():
         return redirect(url_for("login"))
 
     busca = request.args.get("busca", "").strip()
 
     try:
+        sql = """
+            SELECT *
+            FROM vegetais
+            WHERE id_usuario = %s
+              AND quantidade > 0
+        """
+
+        parametros = [session["id_usuario"]]
+
         if busca:
-            vegetais = consultar_todos(
-                """
-                SELECT *
-                FROM vegetais
-                WHERE id_usuario = %s
-                  AND quantidade > 0
-                  AND (
-                      nome LIKE %s
-                      OR estado LIKE %s
-                  )
-                ORDER BY data_validade ASC
-                """,
-                (
-                    session["id_usuario"],
-                    f"%{busca}%",
-                    f"%{busca}%"
+            sql += """
+                AND (
+                    nome LIKE %s
+                    OR estado LIKE %s
                 )
-            )
-        else:
-            vegetais = consultar_todos(
-                """
-                SELECT *
-                FROM vegetais
-                WHERE id_usuario = %s
-                  AND quantidade > 0
-                ORDER BY data_validade ASC
-                """,
-                (session["id_usuario"],)
-            )
+            """
+
+            parametros.extend([
+                f"%{busca}%",
+                f"%{busca}%"
+            ])
+
+        sql += " ORDER BY data_validade ASC"
+
+        vegetais = consultar_todos(sql, tuple(parametros))
 
         for vegetal in vegetais:
-            vegetal.setdefault("categoria", "Outros")
+            vegetal.setdefault("categoria", "Geral")
 
         return render_template(
             "vegetais.html",
@@ -360,135 +459,77 @@ def listar_vegetais():
         )
 
     except Error as erro:
-        print("Erro ao listar vegetais:", erro)
+        print("ERRO AO LISTAR VEGETAIS:", repr(erro))
         flash("Não foi possível carregar os vegetais.", "erro")
+
         return render_template(
             "vegetais.html",
             vegetais=[],
             busca=busca,
             hoje=date.today()
         )
+
+
 # =====================================================
-# CADASTRAR VEGETAL
+# CADASTRAR VEGETAL - FORMULÁRIO TRADICIONAL
 # =====================================================
 
 @app.route("/vegetais/cadastrar", methods=["POST"])
 def cadastrar_vegetal():
+
     if not exigir_login():
         return redirect(url_for("login"))
 
-    nome = request.form.get("nome", "").strip()
-    data_compra = request.form.get("data_compra") or None
-    data_validade = request.form.get("data_validade") or None
-    quantidade = request.form.get("quantidade", "").strip()
-    estado = request.form.get("estado", "Bom").strip()
-
-    if not nome or not quantidade:
-        flash("Preencha o nome e a quantidade.", "erro")
-        return redirect(url_for("listar_vegetais"))
-
     try:
-        quantidade = int(quantidade)
+        dados = obter_dados_vegetal(request.form)
 
-        if quantidade <= 0:
+        if dados["quantidade"] <= 0:
             flash("A quantidade deve ser maior que zero.", "erro")
             return redirect(url_for("listar_vegetais"))
 
         executar(
             """
-            INSERT INTO vegetais
-                (id_usuario, nome, data_compra, data_validade, quantidade, estado)
-            VALUES (%s, %s, %s, %s, %s, %s)
-             """,
+            INSERT INTO vegetais (
+                id_usuario,
+                nome,
+                categoria,
+                data_compra,
+                data_validade,
+                quantidade,
+                estado
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
             (
-            session["id_usuario"],
-            nome,
-            data_compra,
-            data_validade,
-            quantidade,
-            estado
+                session["id_usuario"],
+                dados["nome"],
+                dados["categoria"],
+                dados["data_compra"],
+                dados["data_validade"],
+                dados["quantidade"],
+                dados["estado"]
             )
         )
-        
 
         flash("Vegetal cadastrado com sucesso!", "sucesso")
 
-    except ValueError:
-        flash("Informe uma quantidade numérica válida.", "erro")
+    except (ValueError, TypeError) as erro:
+        flash(str(erro), "erro")
 
     except Error as erro:
-        print("Erro ao cadastrar vegetal:", erro)
+        print("ERRO AO CADASTRAR VEGETAL:", repr(erro))
         flash("Não foi possível cadastrar o vegetal.", "erro")
 
     return redirect(url_for("listar_vegetais"))
 
 
 # =====================================================
-# EDITAR VEGETAL
+# EDITAR VEGETAL - FORMULÁRIO TRADICIONAL
 # =====================================================
 
 @app.route("/vegetais/<int:id_vegetal>/editar", methods=["POST"])
 def editar_vegetal(id_vegetal):
-    if not exigir_login():
-        return redirect(url_for("login"))
 
-    nome = request.form.get("nome", "").strip()
-    data_compra = request.form.get("data_compra") or None
-    data_validade = request.form.get("data_validade") or None
-    quantidade = request.form.get("quantidade", "").strip()
-    estado = request.form.get("estado", "").strip()
-
-    if not nome or not quantidade:
-        flash("Preencha o nome e a quantidade.", "erro")
-        return redirect(url_for("listar_vegetais"))
-
-    try:
-        quantidade = int(quantidade)
-
-        if quantidade < 0:
-            flash("A quantidade não pode ser negativa.", "erro")
-            return redirect(url_for("listar_vegetais"))
-
-        executar(
-            """
-            UPDATE vegetais
-            SET nome = %s,
-                data_compra = %s,
-                data_validade = %s,
-                quantidade = %s,
-                estado = %s
-            WHERE id_vegetal = %s
-            AND id_usuario = %s
-            """,
-            (
-                nome,
-                data_compra,
-                data_validade,
-                quantidade,
-                estado,
-                id_vegetal,
-                session["id_usuario"]
-            )
-        )
-
-        flash("Vegetal atualizado com sucesso!", "sucesso")
-
-    except ValueError:
-        flash("Informe uma quantidade numérica válida.", "erro")
-
-    except Error as erro:
-        print("Erro ao editar vegetal:", erro)
-        flash("Não foi possível atualizar o vegetal.", "erro")
-
-    return redirect(url_for("listar_vegetais"))
-
-
-# =====================================================
-# EXCLUIR VEGETAL
-# =====================================================
-
-@app.route("/vegetais/<int:id_vegetal>/excluir", methods=["POST"])
-def excluir_vegetal(id_vegetal):
     if not exigir_login():
         return redirect(url_for("login"))
 
@@ -498,15 +539,87 @@ def excluir_vegetal(id_vegetal):
             SELECT id_vegetal
             FROM vegetais
             WHERE id_vegetal = %s
+              AND id_usuario = %s
             """,
-            (id_vegetal,)
+            (id_vegetal, session["id_usuario"])
         )
 
         if not vegetal:
             flash("Vegetal não encontrado.", "erro")
             return redirect(url_for("listar_vegetais"))
 
-        desperdicios = consultar_um(
+        dados = obter_dados_vegetal(request.form)
+
+        executar(
+            """
+            UPDATE vegetais
+            SET nome = %s,
+                categoria = %s,
+                data_compra = %s,
+                data_validade = %s,
+                quantidade = %s,
+                estado = %s
+            WHERE id_vegetal = %s
+              AND id_usuario = %s
+            """,
+            (
+                dados["nome"],
+                dados["categoria"],
+                dados["data_compra"],
+                dados["data_validade"],
+                dados["quantidade"],
+                dados["estado"],
+                id_vegetal,
+                session["id_usuario"]
+            )
+        )
+
+        flash("Vegetal atualizado com sucesso!", "sucesso")
+
+    except (ValueError, TypeError) as erro:
+        flash(str(erro), "erro")
+
+    except Error as erro:
+        print("ERRO AO EDITAR VEGETAL:", repr(erro))
+        flash("Não foi possível atualizar o vegetal.", "erro")
+
+    return redirect(url_for("listar_vegetais"))
+
+
+# =====================================================
+# EXCLUIR VEGETAL - FORMULÁRIO TRADICIONAL
+# =====================================================
+
+@app.route("/vegetais/<int:id_vegetal>/excluir", methods=["POST"])
+def excluir_vegetal(id_vegetal):
+
+    if not exigir_login():
+        return redirect(url_for("login"))
+
+    conexao = None
+    cursor = None
+
+    try:
+        conexao = obter_conexao()
+        cursor = conexao.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT id_vegetal
+            FROM vegetais
+            WHERE id_vegetal = %s
+              AND id_usuario = %s
+            """,
+            (id_vegetal, session["id_usuario"])
+        )
+
+        vegetal = cursor.fetchone()
+
+        if not vegetal:
+            flash("Vegetal não encontrado.", "erro")
+            return redirect(url_for("listar_vegetais"))
+
+        cursor.execute(
             """
             SELECT id_desperdicio
             FROM desperdicios
@@ -516,41 +629,68 @@ def excluir_vegetal(id_vegetal):
             (id_vegetal,)
         )
 
-        if desperdicios:
-            # Preserva os registros de desperdício ligados
-            # ao vegetal pela chave estrangeira.
-            executar(
+        tem_desperdicio = cursor.fetchone()
+
+        cursor.execute(
+            """
+            SELECT id_aproveitamento
+            FROM aproveitamentos
+            WHERE id_vegetal = %s
+            LIMIT 1
+            """,
+            (id_vegetal,)
+        )
+
+        tem_aproveitamento = cursor.fetchone()
+
+        if tem_desperdicio or tem_aproveitamento:
+            cursor.execute(
                 """
                 UPDATE vegetais
-                SET quantidade = 0, estado = 'Removido'
+                SET quantidade = 0,
+                    estado = 'Removido'
                 WHERE id_vegetal = %s
+                  AND id_usuario = %s
                 """,
-                (id_vegetal,)
+                (id_vegetal, session["id_usuario"])
             )
         else:
-            executar(
+            cursor.execute(
                 """
                 DELETE FROM vegetais
                 WHERE id_vegetal = %s
+                  AND id_usuario = %s
                 """,
-                (id_vegetal,)
+                (id_vegetal, session["id_usuario"])
             )
 
+        conexao.commit()
         flash("Vegetal removido com sucesso!", "sucesso")
 
     except Error as erro:
-        print("Erro ao excluir vegetal:", erro)
+        if conexao is not None:
+            conexao.rollback()
+
+        print("ERRO AO EXCLUIR VEGETAL:", repr(erro))
         flash("Não foi possível excluir o vegetal.", "erro")
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        if conexao is not None and conexao.is_connected():
+            conexao.close()
 
     return redirect(url_for("listar_vegetais"))
 
 
 # =====================================================
-# APROVEITAR VEGETAL OU REGISTRAR DESPERDÍCIO
+# APROVEITAR VEGETAL - FORMULÁRIO TRADICIONAL
 # =====================================================
 
 @app.route("/vegetais/<int:id_vegetal>/aproveitar", methods=["POST"])
 def aproveitar_vegetal(id_vegetal):
+
     if not exigir_login():
         return redirect(url_for("login"))
 
@@ -566,8 +706,9 @@ def aproveitar_vegetal(id_vegetal):
             SELECT *
             FROM vegetais
             WHERE id_vegetal = %s
+              AND id_usuario = %s
             """,
-            (id_vegetal,)
+            (id_vegetal, session["id_usuario"])
         )
 
         vegetal = cursor.fetchone()
@@ -586,30 +727,51 @@ def aproveitar_vegetal(id_vegetal):
             flash("Cadastre a data de validade antes de continuar.", "aviso")
             return redirect(url_for("listar_vegetais"))
 
+        quantidade = vegetal["quantidade"]
+
         if validade >= date.today():
+
+            cursor.execute(
+                """
+                INSERT INTO aproveitamentos (
+                    id_vegetal,
+                    quantidade_aproveitada,
+                    data_aproveitamento
+                )
+                VALUES (%s, %s, %s)
+                """,
+                (id_vegetal, quantidade, date.today())
+            )
+
             cursor.execute(
                 """
                 UPDATE vegetais
-                SET quantidade = 0, estado = 'Aproveitado'
+                SET quantidade = 0,
+                    estado = 'Aproveitado'
                 WHERE id_vegetal = %s
+                  AND id_usuario = %s
                 """,
-                (id_vegetal,)
+                (id_vegetal, session["id_usuario"])
             )
 
-            conexao.commit()
-            flash("Vegetal marcado como aproveitado!", "sucesso")
+            mensagem = "Vegetal marcado como aproveitado!"
 
         else:
+
             cursor.execute(
                 """
-                INSERT INTO desperdicios
-                    (id_vegetal, motivo, quantidade_perdida, data_perda)
+                INSERT INTO desperdicios (
+                    id_vegetal,
+                    motivo,
+                    quantidade_perdida,
+                    data_perda
+                )
                 VALUES (%s, %s, %s, %s)
                 """,
                 (
                     id_vegetal,
                     "Passou da validade",
-                    vegetal["quantidade"],
+                    quantidade,
                     date.today()
                 )
             )
@@ -617,20 +779,24 @@ def aproveitar_vegetal(id_vegetal):
             cursor.execute(
                 """
                 UPDATE vegetais
-                SET quantidade = 0, estado = 'Estragado'
+                SET quantidade = 0,
+                    estado = 'Estragado'
                 WHERE id_vegetal = %s
+                  AND id_usuario = %s
                 """,
-                (id_vegetal,)
+                (id_vegetal, session["id_usuario"])
             )
 
-            conexao.commit()
-            flash("Vegetal vencido registrado como desperdício.", "sucesso")
+            mensagem = "Vegetal vencido registrado como desperdício."
+
+        conexao.commit()
+        flash(mensagem, "sucesso")
 
     except Error as erro:
-        if conexao is not None and conexao.is_connected():
+        if conexao is not None:
             conexao.rollback()
 
-        print("Erro ao aproveitar vegetal:", erro)
+        print("ERRO AO APROVEITAR VEGETAL:", repr(erro))
         flash("Não foi possível processar o vegetal.", "erro")
 
     finally:
@@ -655,31 +821,24 @@ def logout():
 
 
 # =====================================================
-# INICIAR A APLICAÇÃO
+# API DE USUÁRIOS
 # =====================================================
-
-
-# =====================================================
-# API JSON PARA O PAINEL HTML
-# =====================================================
-def api_exigir_login():
-    if "id_usuario" not in session:
-        return jsonify({"erro": "Faça login novamente."}), 401
-    return None
-
 
 @app.route("/api/usuarios", methods=["GET"])
 def api_listar_usuarios():
+
     bloqueio = api_exigir_login()
     if bloqueio:
         return bloqueio
 
     try:
-        usuarios = consultar_todos("""
+        usuarios = consultar_todos(
+            """
             SELECT id_usuario, nome, email
             FROM usuario
             ORDER BY nome ASC
-        """)
+            """
+        )
 
         return jsonify([
             {
@@ -691,16 +850,20 @@ def api_listar_usuarios():
         ])
 
     except Error as erro:
-        print("Erro ao listar usuários:", erro)
+        print("ERRO NA API DE USUÁRIOS:", repr(erro))
+
         return jsonify({
             "erro": "Não foi possível carregar os usuários."
         }), 500
 
 
-
+# =====================================================
+# API - LISTAR VEGETAIS
+# =====================================================
 
 @app.route("/api/vegetais", methods=["GET"])
 def api_listar_vegetais():
+
     bloqueio = api_exigir_login()
     if bloqueio:
         return bloqueio
@@ -708,8 +871,14 @@ def api_listar_vegetais():
     try:
         registros = consultar_todos(
             """
-            SELECT id_vegetal, nome, categoria, data_compra,
-                   data_validade, quantidade, estado
+            SELECT
+                id_vegetal,
+                nome,
+                categoria,
+                data_compra,
+                data_validade,
+                quantidade,
+                estado
             FROM vegetais
             WHERE id_usuario = %s
               AND quantidade > 0
@@ -721,65 +890,74 @@ def api_listar_vegetais():
         resultado = []
 
         for item in registros:
+
+            compra = item["data_compra"]
+            validade = item["data_validade"]
+
+            compra_formatada = (
+                compra.isoformat() if compra else None
+            )
+
+            validade_formatada = (
+                validade.isoformat() if validade else None
+            )
+
             resultado.append({
                 "id": item["id_vegetal"],
                 "nome": item["nome"],
-                "categoria": item["categoria"] or "",
-                "dataCompra": (
-                    item["data_compra"].isoformat()
-                    if item["data_compra"] else ""
-                ),
-                "dataValidade": (
-                    item["data_validade"].isoformat()
-                    if item["data_validade"] else ""
-                ),
+                "categoria": item["categoria"] or "Geral",
+
+                "dataCompra": compra_formatada,
+                "dataValidade": validade_formatada,
+
+                "data_compra": compra_formatada,
+                "data_validade": validade_formatada,
+
                 "quantidade": item["quantidade"],
-                "estado": item["estado"] or "Bom"
+
+                "estado": (
+                    determinar_estado(validade)
+                    if item["estado"] in (None, "", "Bom")
+                    else item["estado"]
+                )
             })
 
         return jsonify(resultado)
 
     except Error as erro:
-        print("Erro na API ao listar vegetais:", erro)
+        print("ERRO AO LISTAR VEGETAIS NA API:", repr(erro))
+
         return jsonify({
-            "erro": "Não foi possível consultar o banco de dados."
+            "erro": "Não foi possível consultar os vegetais."
         }), 500
 
 
-
+# =====================================================
+# API - CADASTRAR VEGETAL
+# =====================================================
 
 
 @app.route("/api/vegetais", methods=["POST"])
 def api_cadastrar_vegetal():
+
     bloqueio = api_exigir_login()
     if bloqueio:
         return bloqueio
 
     dados = request.get_json(silent=True) or {}
 
-    nome = str(dados.get("nome", "")).strip()
-    categoria = str(dados.get("categoria", "")).strip()
-    data_compra = dados.get("dataCompra") or None
-    data_validade = dados.get("dataValidade") or None
-    estado = str(dados.get("estado", "Bom")).strip() or "Bom"
-
     try:
-        quantidade = int(dados.get("quantidade", 0))
+        vegetal = obter_dados_vegetal(dados)
 
-        if not nome or not categoria or quantidade <= 0:
+        if vegetal["quantidade"] <= 0:
             return jsonify({
-                "erro": "Preencha nome, categoria e quantidade maior que zero."
+                "erro": "A quantidade deve ser maior que zero."
             }), 400
 
         executar(
             """
-            INSERT INTO vegetais
-                (id_usuario, nome, categoria, data_compra,
-                 data_validade, quantidade, estado)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """,
-            (
-                session["id_usuario"],
+            INSERT INTO vegetais (
+                id_usuario,
                 nome,
                 categoria,
                 data_compra,
@@ -787,46 +965,63 @@ def api_cadastrar_vegetal():
                 quantidade,
                 estado
             )
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                session["id_usuario"],
+                vegetal["nome"],
+                vegetal["categoria"],
+                vegetal["data_compra"],
+                vegetal["data_validade"],
+                vegetal["quantidade"],
+                vegetal["estado"]
+            )
         )
 
         return jsonify({
-            "mensagem": "Vegetal cadastrado com sucesso!"
+            "mensagem": "Vegetal cadastrado com sucesso!",
+            "estado": vegetal["estado"]
         }), 201
 
-    except (ValueError, TypeError):
-        return jsonify({
-            "erro": "A quantidade precisa ser um número inteiro válido."
-        }), 400
+    except (ValueError, TypeError) as erro:
+        return jsonify({"erro": str(erro)}), 400
 
     except Error as erro:
-        print("Erro na API ao cadastrar vegetal:", erro)
+        print("ERRO AO CADASTRAR VEGETAL NA API:", repr(erro))
+
         return jsonify({
             "erro": "Não foi possível cadastrar o vegetal."
         }), 500
 
-
+# =====================================================
+# API - EDITAR VEGETAL
+# =====================================================
 
 @app.route("/api/vegetais/<int:id_vegetal>", methods=["PUT"])
 def api_editar_vegetal(id_vegetal):
+
     bloqueio = api_exigir_login()
     if bloqueio:
         return bloqueio
 
     dados = request.get_json(silent=True) or {}
-    nome = str(dados.get("nome", "")).strip()
-    data_compra = dados.get("dataCompra") or None
-    data_validade = dados.get("dataValidade") or None
-    estado = str(dados.get("estado", "Bom")).strip() or "Bom"
+
+    conexao = None
+    cursor = None
 
     try:
-        quantidade = int(dados.get("quantidade", 0))
+        vegetal = obter_dados_vegetal(dados)
 
-        if not nome or quantidade < 0:
+        if vegetal["quantidade"] <= 0:
             return jsonify({
-                "erro": "Informe nome e quantidade igual ou maior que zero."
+                "erro": "A quantidade deve ser maior que zero."
             }), 400
 
-        existente = consultar_um(
+        conexao = obter_conexao()
+        cursor = conexao.cursor(dictionary=True)
+
+        # Confere se o vegetal pertence ao usuário logado.
+        cursor.execute(
             """
             SELECT id_vegetal
             FROM vegetais
@@ -836,13 +1031,19 @@ def api_editar_vegetal(id_vegetal):
             (id_vegetal, session["id_usuario"])
         )
 
-        if not existente:
-            return jsonify({"erro": "Vegetal não encontrado."}), 404
+        existente = cursor.fetchone()
 
-        executar(
+        if not existente:
+            return jsonify({
+                "erro": "Vegetal não encontrado."
+            }), 404
+
+        # Atualiza os dados no MySQL.
+        cursor.execute(
             """
             UPDATE vegetais
             SET nome = %s,
+                categoria = %s,
                 data_compra = %s,
                 data_validade = %s,
                 quantidade = %s,
@@ -851,33 +1052,92 @@ def api_editar_vegetal(id_vegetal):
               AND id_usuario = %s
             """,
             (
-                nome,
-                data_compra,
-                data_validade,
-                quantidade,
-                estado,
+                vegetal["nome"],
+                vegetal["categoria"],
+                vegetal["data_compra"],
+                vegetal["data_validade"],
+                vegetal["quantidade"],
+                vegetal["estado"],
                 id_vegetal,
                 session["id_usuario"]
             )
         )
 
-        return jsonify({"mensagem": "Vegetal atualizado com sucesso!"})
+        conexao.commit()
+        print("LINHAS ALTERADAS:", cursor.rowcount)
 
-    except (ValueError, TypeError):
+        # Busca novamente os dados diretamente do banco.
+        cursor.execute(
+            """
+            SELECT
+                id_vegetal,
+                nome,
+                categoria,
+                data_compra,
+                data_validade,
+                quantidade,
+                estado
+            FROM vegetais
+            WHERE id_vegetal = %s
+              AND id_usuario = %s
+            """,
+            (id_vegetal, session["id_usuario"])
+        )
+
+        atualizado = cursor.fetchone()
+        print("DADOS APÓS ATUALIZAÇÃO:", atualizado)
+        print("====================================\n")
+
+        if not atualizado:
+            return jsonify({
+                "erro": "Não foi possível confirmar a atualização."
+            }), 500
+
         return jsonify({
-            "erro": "A quantidade precisa ser um número inteiro válido."
-        }), 400
+            "mensagem": "Vegetal atualizado com sucesso!",
+            "vegetal": {
+                "id": atualizado["id_vegetal"],
+                "nome": atualizado["nome"],
+                "categoria": atualizado["categoria"] or "Geral",
+                "dataCompra": (
+                    atualizado["data_compra"].isoformat()
+                    if atualizado["data_compra"] else None
+                ),
+                "dataValidade": (
+                    atualizado["data_validade"].isoformat()
+                    if atualizado["data_validade"] else None
+                ),
+                "quantidade": atualizado["quantidade"],
+                "estado": atualizado["estado"]
+            }
+        })
+
+    except (ValueError, TypeError) as erro:
+        return jsonify({"erro": str(erro)}), 400
 
     except Error as erro:
-        print("Erro na API ao editar vegetal:", erro)
+        if conexao is not None and conexao.is_connected():
+            conexao.rollback()
+
+        print("ERRO AO EDITAR VEGETAL NA API:", repr(erro))
+
         return jsonify({
             "erro": "Não foi possível atualizar o vegetal."
         }), 500
 
+    finally:
+        if cursor is not None:
+            cursor.close()
 
+        if conexao is not None and conexao.is_connected():
+            conexao.close()
+# =====================================================
+# API - EXCLUIR VEGETAL
+# =====================================================
 
 @app.route("/api/vegetais/<int:id_vegetal>", methods=["DELETE"])
 def api_excluir_vegetal(id_vegetal):
+
     bloqueio = api_exigir_login()
     if bloqueio:
         return bloqueio
@@ -902,7 +1162,9 @@ def api_excluir_vegetal(id_vegetal):
         vegetal = cursor.fetchone()
 
         if not vegetal:
-            return jsonify({"erro": "Vegetal não encontrado."}), 404
+            return jsonify({
+                "erro": "Vegetal não encontrado."
+            }), 404
 
         cursor.execute(
             """
@@ -913,6 +1175,7 @@ def api_excluir_vegetal(id_vegetal):
             """,
             (id_vegetal,)
         )
+
         tem_desperdicio = cursor.fetchone()
 
         cursor.execute(
@@ -924,19 +1187,24 @@ def api_excluir_vegetal(id_vegetal):
             """,
             (id_vegetal,)
         )
+
         tem_aproveitamento = cursor.fetchone()
 
         if tem_desperdicio or tem_aproveitamento:
+
             cursor.execute(
                 """
                 UPDATE vegetais
-                SET quantidade = 0, estado = 'Removido'
+                SET quantidade = 0,
+                    estado = 'Removido'
                 WHERE id_vegetal = %s
                   AND id_usuario = %s
                 """,
                 (id_vegetal, session["id_usuario"])
             )
+
         else:
+
             cursor.execute(
                 """
                 DELETE FROM vegetais
@@ -956,7 +1224,7 @@ def api_excluir_vegetal(id_vegetal):
         if conexao is not None:
             conexao.rollback()
 
-        print("Erro na API ao excluir vegetal:", erro)
+        print("ERRO AO EXCLUIR VEGETAL NA API:", repr(erro))
 
         return jsonify({
             "erro": "Não foi possível remover o vegetal."
@@ -970,8 +1238,16 @@ def api_excluir_vegetal(id_vegetal):
             conexao.close()
 
 
-@app.route("/api/vegetais/<int:id_vegetal>/aproveitar", methods=["POST"])
+# =====================================================
+# API - APROVEITAR VEGETAL OU REGISTRAR DESPERDÍCIO
+# =====================================================
+
+@app.route(
+    "/api/vegetais/<int:id_vegetal>/aproveitar",
+    methods=["POST"]
+)
 def api_aproveitar_vegetal(id_vegetal):
+
     bloqueio = api_exigir_login()
     if bloqueio:
         return bloqueio
@@ -996,26 +1272,33 @@ def api_aproveitar_vegetal(id_vegetal):
         vegetal = cursor.fetchone()
 
         if not vegetal:
-            return jsonify({"erro": "Vegetal não encontrado."}), 404
+            return jsonify({
+                "erro": "Vegetal não encontrado."
+            }), 404
 
-        if not vegetal["quantidade"] or vegetal["quantidade"] <= 0:
+        quantidade = vegetal["quantidade"]
+
+        if not quantidade or quantidade <= 0:
             return jsonify({
                 "erro": "Não há quantidade disponível desse vegetal."
             }), 400
 
-        if vegetal["data_validade"] is None:
+        validade = vegetal["data_validade"]
+
+        if validade is None:
             return jsonify({
                 "erro": "Cadastre a data de validade antes de continuar."
             }), 400
 
-        quantidade = vegetal["quantidade"]
-
-        if vegetal["data_validade"] >= date.today():
+        if validade >= date.today():
 
             cursor.execute(
                 """
-                INSERT INTO aproveitamentos
-                    (id_vegetal, quantidade_aproveitada, data_aproveitamento)
+                INSERT INTO aproveitamentos (
+                    id_vegetal,
+                    quantidade_aproveitada,
+                    data_aproveitamento
+                )
                 VALUES (%s, %s, %s)
                 """,
                 (id_vegetal, quantidade, date.today())
@@ -1024,7 +1307,8 @@ def api_aproveitar_vegetal(id_vegetal):
             cursor.execute(
                 """
                 UPDATE vegetais
-                SET quantidade = 0, estado = 'Aproveitado'
+                SET quantidade = 0,
+                    estado = 'Aproveitado'
                 WHERE id_vegetal = %s
                   AND id_usuario = %s
                 """,
@@ -1034,10 +1318,15 @@ def api_aproveitar_vegetal(id_vegetal):
             mensagem = "Vegetal marcado como aproveitado!"
 
         else:
+
             cursor.execute(
                 """
-                INSERT INTO desperdicios
-                    (id_vegetal, motivo, quantidade_perdida, data_perda)
+                INSERT INTO desperdicios (
+                    id_vegetal,
+                    motivo,
+                    quantidade_perdida,
+                    data_perda
+                )
                 VALUES (%s, %s, %s, %s)
                 """,
                 (
@@ -1051,7 +1340,8 @@ def api_aproveitar_vegetal(id_vegetal):
             cursor.execute(
                 """
                 UPDATE vegetais
-                SET quantidade = 0, estado = 'Estragado'
+                SET quantidade = 0,
+                    estado = 'Estragado'
                 WHERE id_vegetal = %s
                   AND id_usuario = %s
                 """,
@@ -1068,7 +1358,7 @@ def api_aproveitar_vegetal(id_vegetal):
         if conexao is not None and conexao.is_connected():
             conexao.rollback()
 
-        print("Erro na API ao aproveitar vegetal:", erro)
+        print("ERRO AO APROVEITAR VEGETAL NA API:", repr(erro))
 
         return jsonify({
             "erro": "Não foi possível processar o vegetal."
@@ -1080,6 +1370,11 @@ def api_aproveitar_vegetal(id_vegetal):
 
         if conexao is not None and conexao.is_connected():
             conexao.close()
+
+
+# =====================================================
+# API - IMPACTO DO USUÁRIO
+# =====================================================
 
 @app.route("/api/impacto", methods=["GET"])
 def api_meu_impacto():
@@ -1094,8 +1389,7 @@ def api_meu_impacto():
             """
             SELECT COALESCE(SUM(a.quantidade_aproveitada), 0) AS total
             FROM aproveitamentos a
-            INNER JOIN vegetais v
-                ON a.id_vegetal = v.id_vegetal
+            INNER JOIN vegetais v ON a.id_vegetal = v.id_vegetal
             WHERE v.id_usuario = %s
             """,
             (usuario,)
@@ -1105,37 +1399,64 @@ def api_meu_impacto():
             """
             SELECT COALESCE(SUM(d.quantidade_perdida), 0) AS total
             FROM desperdicios d
-            INNER JOIN vegetais v
-                ON d.id_vegetal = v.id_vegetal
+            INNER JOIN vegetais v ON d.id_vegetal = v.id_vegetal
             WHERE v.id_usuario = %s
             """,
             (usuario,)
         )
 
-        total_aproveitado = int(aproveitamento["total"])
-        total_desperdicado = int(desperdicio["total"])
-        total_registrado = total_aproveitado + total_desperdicado
+        ativos = consultar_um(
+            """
+            SELECT COALESCE(SUM(quantidade), 0) AS total
+            FROM vegetais
+            WHERE id_usuario = %s AND quantidade > 0
+            """,
+            (usuario,)
+        )
 
-        percentual = (
-            round((total_aproveitado / total_registrado) * 100, 1)
-            if total_registrado > 0 else 0
+        total_aproveitado = int(aproveitamento["total"] or 0)
+        total_desperdicado = int(desperdicio["total"] or 0)
+        total_ativos = int(ativos["total"] or 0)
+
+        total_registrado = (
+            total_aproveitado +
+            total_desperdicado +
+            total_ativos
+        )
+
+        percentual_aproveitamento = (
+            round(total_aproveitado / total_registrado * 100)
+            if total_registrado else 0
+        )
+
+        percentual_desperdicio = (
+            round(total_desperdicado / total_registrado * 100)
+            if total_registrado else 0
         )
 
         return jsonify({
             "totalAproveitados": total_aproveitado,
             "totalEstragados": total_desperdicado,
+            "totalAtivos": total_ativos,
             "totalRegistrado": total_registrado,
-            "percentualAproveitamento": percentual
+            "percentualAproveitamento": percentual_aproveitamento,
+            "percentualDesperdicio": percentual_desperdicio
         })
 
     except Error as erro:
-        print("Erro ao consultar impacto:", erro)
+        print("ERRO AO CONSULTAR IMPACTO:", repr(erro))
         return jsonify({
             "erro": "Não foi possível carregar os dados do impacto."
         }), 500
 
+
+# =====================================================
+# API - LISTAR DESPERDÍCIOS
+# =====================================================
+
 @app.route("/api/desperdicios", methods=["GET"])
 def api_listar_desperdicios():
+
     bloqueio = api_exigir_login()
     if bloqueio:
         return bloqueio
@@ -1168,17 +1489,24 @@ def api_listar_desperdicios():
                 "quantidade_perdida": item["quantidade_perdida"],
                 "data_perda": (
                     item["data_perda"].isoformat()
-                    if item["data_perda"] else ""
+                    if item["data_perda"]
+                    else ""
                 )
             })
 
         return jsonify(resultado)
 
     except Error as erro:
-        print("Erro ao listar desperdícios:", erro)
+        print("ERRO AO LISTAR DESPERDÍCIOS:", repr(erro))
+
         return jsonify({
             "erro": "Não foi possível consultar os desperdícios."
         }), 500
+
+
+# =====================================================
+# ESQUECEU A SENHA
+# =====================================================
 
 @app.route("/esqueceu-senha", methods=["GET", "POST"])
 def esqueceu_senha():
@@ -1202,8 +1530,8 @@ def esqueceu_senha():
             (email,)
         )
 
-        # Não revelar se o e-mail está cadastrado.
         if usuario:
+
             token = serializer.dumps(
                 {"id_usuario": usuario["id_usuario"]},
                 salt="recuperacao-senha"
@@ -1251,10 +1579,12 @@ def esqueceu_senha():
 
     except Exception as erro:
         print("ERRO NA RECUPERAÇÃO DE SENHA:", repr(erro))
+
         flash(
             "Não foi possível enviar o e-mail. Tente novamente.",
             "erro"
         )
+
         return redirect(url_for("esqueceu_senha"))
 
 
@@ -1265,7 +1595,6 @@ def esqueceu_senha():
 @app.route("/redefinir-senha/<token>", methods=["GET", "POST"])
 def redefinir_senha(token):
 
-    # Verificar validade do token
     try:
         dados = serializer.loads(
             token,
@@ -1286,7 +1615,6 @@ def redefinir_senha(token):
         flash("Link de recuperação inválido.", "erro")
         return redirect(url_for("esqueceu_senha"))
 
-    # Verificar se o usuário existe
     try:
         usuario = consultar_um(
             """
@@ -1306,11 +1634,9 @@ def redefinir_senha(token):
         flash("Não foi possível verificar sua conta.", "erro")
         return redirect(url_for("esqueceu_senha"))
 
-    # Abrir página
     if request.method == "GET":
         return render_template("redefinir_senha.html")
 
-    # Receber nova senha
     senha = request.form.get("senha", "")
     confirmar_senha = request.form.get("confirmar_senha", "")
 
@@ -1326,7 +1652,6 @@ def redefinir_senha(token):
         flash("A senha deve ter pelo menos 4 caracteres.", "erro")
         return redirect(url_for("redefinir_senha", token=token))
 
-    # Salvar nova senha
     try:
         executar(
             """
@@ -1347,26 +1672,38 @@ def redefinir_senha(token):
     except Error as erro:
         print("ERRO AO REDEFINIR SENHA:", repr(erro))
         flash("Não foi possível alterar sua senha.", "erro")
-        return redirect(url_for("redefinir_senha", token=token))
+
+        return redirect(
+            url_for("redefinir_senha", token=token)
+        )
 
 
-@app.route('/teste-email')
+# =====================================================
+# TESTE DE E-MAIL
+# =====================================================
+
+@app.route("/teste-email")
 def teste_email():
 
     try:
         mensagem = Message(
-            subject='Teste do Alerta Vegetal',
-            recipients=['enzo.barbado@escola.pr.gov.br'],
-            body='Olá! Teste de envio do Alerta Vegetal!'
+            subject="Teste do Alerta Vegetal",
+            recipients=["enzo.barbado@escola.pr.gov.br"],
+            body="Olá! Teste de envio do Alerta Vegetal!"
         )
 
         mail.send(mensagem)
 
-        return 'E-mail enviado com sucesso!'
+        return "E-mail enviado com sucesso!"
 
     except Exception as erro:
-        print("ERRO AO ENVIAR EMAIL:", repr(erro))
+        print("ERRO AO ENVIAR E-MAIL:", repr(erro))
         return f"Erro ao enviar e-mail: {erro}", 500
+
+
+# =====================================================
+# INICIAR A APLICAÇÃO
+# =====================================================
 
 if __name__ == "__main__":
     app.run(debug=True)

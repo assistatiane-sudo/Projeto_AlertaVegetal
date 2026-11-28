@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -26,115 +27,51 @@
 <div class="bg-gray-100 font-sans text-gray-800 min-h-screen p-3 md:p-6"
      onclick="fecharPerfilDropdownFora(event)">
 
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alerta Vegetal - Gerenciador de Frescor & Validade</title>
-  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4888/4888029.png">
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome for Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              green: '#60a917',
-              darkGreen: '#2D7600',
-              lightGreen: '#d5e8d4',
-              borderGreen: '#82b366',
-              textGreen: '#006600',
-              critRedBg: '#f8cecc',
-              critRedBorder: '#b85450',
-              critRedText: '#da0b0b',
-              safeBlueBg: '#dae8fc',
-              safeBlueBorder: '#6c8ebf',
-              safeBlueText: '#090fb3',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    .aba {
-      padding: 8px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      background: #f3f4f6;
-      color: #374151;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-
-    .aba.ativa {
-      background: #108140;
-      color: white;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
-<body class="bg-gray-100 font-sans text-gray-800 min-h-screen p-3 md:p-6" onclick="fecharPerfilDropdownFora(event)">
-
   <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-    
+
     <!-- HEADER -->
     <header class="flex flex-col sm:flex-row justify-between items-center p-4 md:p-6 border-b border-gray-200 bg-white gap-4">
-      
-      <!-- Navegação por Abas -->
+
       <nav class="flex flex-wrap gap-2">
-        <button class="aba ativa" onclick="trocarAba('geladeira')">
-          Minha Geladeira
-        </button>
-        <button class="aba" onclick="trocarAba('calendario')">
-          Calendário
-        </button>
-        <button class="aba" onclick="trocarAba('impacto')">
-          Impacto
-        </button>
+        <button class="aba ativa" onclick="trocarAba('geladeira')">Minha Geladeira</button>
+        <button class="aba" onclick="trocarAba('calendario')">Calendário</button>
+        <button class="aba" onclick="trocarAba('impacto')">Impacto</button>
       </nav>
 
-      <!-- Logo Container -->
       <div class="flex items-center gap-3">
-        <div class="w-12 h-12 bg-[#C2D952] rounded-full flex items-center justify-center text-white text-2xl shadow-sm">
-          🌱
-        </div>
+        <div class="w-12 h-12 bg-[#C2D952] rounded-full flex items-center justify-center text-white text-2xl shadow-sm">🌱</div>
         <div>
-          <h1 class="text-xl md:text-2xl font-bold text-brand-textGreen leading-tight">ALERTA VEGETAL</h1>
+          <h1 class="text-xl md:text-2xl font-bold text-green-800 leading-tight">ALERTA VEGETAL</h1>
           <p class="text-xs md:text-sm text-gray-600 font-medium">Gerenciador de Frescor & Validade</p>
         </div>
       </div>
 
-      <!-- Navigation & User Actions -->
       <div class="flex items-center gap-3 md:gap-4 w-full sm:w-auto justify-between sm:justify-end relative">
-        <button id="btnViewToggle" onclick="toggleMainView()" class="btn-nav flex items-center gap-2 bg-brand-lightGreen border border-brand-borderGreen text-[#277230] px-4 py-2 rounded-lg font-bold text-sm hover:bg-green-200 transition-all shadow-sm">
+
+        <button id="btnViewToggle" onclick="toggleMainView()"
+          class="flex items-center gap-2 bg-green-100 border border-green-400 text-green-800 px-4 py-2 rounded-lg font-bold text-sm hover:bg-green-200 shadow-sm">
           <i id="btnViewIcon" class="fa-solid fa-list-check"></i>
           <span id="btnViewText">Meus Vegetais</span>
         </button>
 
-        <!-- Botão de Perfil com Menu Suspenso -->
         <div class="relative">
-          <button type="button" id="btnPerfil" onclick="togglePerfilDropdown(event)" class="w-11 h-11 bg-brand-lightGreen border border-brand-borderGreen rounded-full flex items-center justify-center text-[#295b2a] font-bold text-lg shadow-sm cursor-pointer hover:opacity-90" title="Perfil do Usuário">
+          <button type="button" id="btnPerfil" onclick="togglePerfilDropdown(event)"
+            class="w-11 h-11 bg-green-100 border border-green-400 rounded-full flex items-center justify-center text-green-800 font-bold text-lg shadow-sm"
+            title="Perfil do Usuário">
             <i class="fa-solid fa-user pointer-events-none"></i>
           </button>
 
-          <!-- Menu Dropdown do Perfil -->
           <div id="perfilDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
-            <button type="button" onclick="abrirPerfilModal('usuario', event)" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 font-medium flex items-center gap-2">
+            <button type="button" onclick="abrirPerfilModal('usuario', event)"
+              class="w-full text-left px-4 py-2 text-sm hover:bg-green-50 font-medium flex items-center gap-2">
               <i class="fa-solid fa-user-gear text-green-600"></i> Usuário
             </button>
-            <button type="button" onclick="abrirPerfilModal('fornecedor', event)" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 font-medium flex items-center gap-2 border-t border-gray-100">
+            <button type="button" onclick="abrirPerfilModal('fornecedor', event)"
+              class="w-full text-left px-4 py-2 text-sm hover:bg-green-50 font-medium flex items-center gap-2 border-t">
               <i class="fa-solid fa-truck-field text-green-600"></i> Fornecedor
             </button>
-            <button type="button" onclick="abrirPerfilModal('cliente', event)" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 font-medium flex items-center gap-2 border-t border-gray-100">
+            <button type="button" onclick="abrirPerfilModal('cliente', event)"
+              class="w-full text-left px-4 py-2 text-sm hover:bg-green-50 font-medium flex items-center gap-2 border-t">
               <i class="fa-solid fa-address-book text-green-600"></i> Cliente
             </button>
           </div>
@@ -142,248 +79,184 @@
       </div>
     </header>
 
-    <!-- ABA 1: MINHA GELADEIRA -->
+    <!-- ABA 1: GELADEIRA -->
     <main id="aba-geladeira" class="conteudo-aba p-4 md:p-6">
-      
-      <!-- RESUMO / METRICAS (DASHBOARD CARDS) -->
+
+      <!-- DASHBOARD -->
       <section class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-6">
-        
-        <!-- CARD 1: Atenção Crítica -->
-        <div class="bg-brand-critRedBg border border-brand-critRedBorder rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+
+        <div class="bg-red-100 border border-red-300 rounded-xl p-5 shadow-sm">
           <div class="flex justify-between items-start gap-2">
             <div>
               <h2 class="font-bold text-red-600 text-base md:text-lg">ATENÇÃO CRÍTICA</h2>
-              <p class="text-xs text-gray-700 font-medium mt-1">Consumir hoje ou em até 2 dias</p>
+              <p class="text-xs text-gray-700 mt-1">Consumir hoje ou em até 2 dias</p>
             </div>
-            <div id="countCritico" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-brand-critRedText shadow-sm border border-red-200">
-              0
-            </div>
+            <div id="countCritico" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-red-600 shadow-sm">0</div>
           </div>
-          <div id="statusCriticoMsg" class="mt-4 bg-white/80 backdrop-blur-sm border border-dashed border-red-300 rounded-lg p-2.5 text-center text-xs italic text-gray-700">
-            Nenhum vegetal está em estado crítico
-          </div>
+          <div id="statusCriticoMsg" class="mt-4 bg-white/80 border border-dashed border-red-300 rounded-lg p-2.5 text-center text-xs italic">Nenhum vegetal está em estado crítico</div>
         </div>
 
-        <!-- CARD 2: Consumir em Breve -->
-        <div class="bg-brand-lightGreen border border-brand-borderGreen rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-green-100 border border-green-400 rounded-xl p-5 shadow-sm">
           <div class="flex justify-between items-start gap-2">
             <div>
-              <h2 class="font-bold text-brand-textGreen text-base md:text-lg">CONSUMIR EM BREVE</h2>
-              <p class="text-xs text-gray-700 font-medium mt-1">Validade de 3 a 5 dias</p>
+              <h2 class="font-bold text-green-800 text-base md:text-lg">CONSUMIR EM BREVE</h2>
+              <p class="text-xs text-gray-700 mt-1">Validade de 3 a 5 dias</p>
             </div>
-            <div id="countAlerta" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-[#006e1b] shadow-sm border border-green-200">
-              0
-            </div>
+            <div id="countAlerta" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-green-700 shadow-sm">0</div>
           </div>
-          <div id="statusAlertaMsg" class="mt-4 bg-white/80 backdrop-blur-sm border border-dashed border-green-300 rounded-lg p-2.5 text-center text-xs italic text-gray-700">
-            Nenhum vegetal está nesta faixa
-          </div>
+          <div id="statusAlertaMsg" class="mt-4 bg-white/80 border border-dashed border-green-300 rounded-lg p-2.5 text-center text-xs italic">Nenhum vegetal está nesta faixa</div>
         </div>
 
-        <!-- CARD 3: Fresco & Seguro -->
-        <div class="bg-brand-safeBlueBg border border-brand-safeBlueBorder rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-blue-100 border border-blue-300 rounded-xl p-5 shadow-sm">
           <div class="flex justify-between items-start gap-2">
             <div>
-              <h2 class="font-bold text-brand-safeBlueText text-base md:text-lg">FRESCO &amp; SEGURO</h2>
-              <p class="text-xs text-gray-700 font-medium mt-1">Mais de 5 dias de validade</p>
+              <h2 class="font-bold text-blue-800 text-base md:text-lg">FRESCO &amp; SEGURO</h2>
+              <p class="text-xs text-gray-700 mt-1">Mais de 5 dias de validade</p>
             </div>
-            <div id="countSeguro" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-brand-safeBlueText shadow-sm border border-blue-200">
-              0
-            </div>
+            <div id="countSeguro" class="w-14 h-14 bg-white rounded-lg flex items-center justify-center text-3xl font-extrabold text-blue-700 shadow-sm">0</div>
           </div>
-          <div id="statusSeguroMsg" class="mt-4 bg-white/80 backdrop-blur-sm border border-dashed border-blue-300 rounded-lg p-2.5 text-center text-xs italic text-gray-700">
-            Nenhum vegetal cadastrado
-          </div>
+          <div id="statusSeguroMsg" class="mt-4 bg-white/80 border border-dashed border-blue-300 rounded-lg p-2.5 text-center text-xs italic">Nenhum vegetal cadastrado</div>
         </div>
 
       </section>
 
-      <!-- VISÃO PADRÃO: DICAS DE CONSERVAÇÃO E RECEITAS -->
+      <!-- DICAS E RECEITAS -->
       <div id="dicasEReceitasSection" class="space-y-6">
-        
-        <!-- Dicas de Conservação -->
+
         <section class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+          <div class="flex items-center justify-between mb-4 border-b pb-3">
             <h2 class="font-bold text-gray-800 text-lg flex items-center gap-2">
               <i class="fa-solid fa-snowflake text-blue-500"></i> Dicas de Conservação
             </h2>
-            <span class="text-xs text-gray-500 font-medium">Aumente a durabilidade dos seus alimentos</span>
+            <span class="text-xs text-gray-500">Aumente a durabilidade dos alimentos</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-green-50/70 border border-green-200 rounded-xl p-4">
-              <div class="flex items-center gap-2 font-bold text-green-800 text-sm mb-2">
-                <span>🥬</span> Folhas Verdes (Alface, Couve)
-              </div>
-              <p class="text-xs text-gray-700 leading-relaxed">
-                Lave, seque bem e guarde em pote hermético intercalando camadas com papel-toalha. Isso absorve a umidade e mantém as folhas crocantes por até 10 dias.
-              </p>
+            <div class="bg-green-50 border border-green-200 rounded-xl p-4">
+              <div class="font-bold text-green-800 text-sm mb-2">🥬 Folhas Verdes</div>
+              <p class="text-xs text-gray-700 leading-relaxed">Lave, seque bem e guarde em pote hermético intercalando camadas com papel-toalha. Isso absorve a umidade e mantém as folhas crocantes por mais tempo.</p>
             </div>
 
-            <div class="bg-red-50/70 border border-red-200 rounded-xl p-4">
-              <div class="flex items-center gap-2 font-bold text-red-800 text-sm mb-2">
-                <span>🍅</span> Tomates e Bananas
-              </div>
-              <p class="text-xs text-gray-700 leading-relaxed">
-                Mantenha fora da geladeira até amadurecerem. Enrole plástico filme no cabinho do cacho de bananas para retardar o amadurecimento excessivo.
-              </p>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+              <div class="font-bold text-red-800 text-sm mb-2">🍅 Tomates e Bananas</div>
+              <p class="text-xs text-gray-700 leading-relaxed">Mantenha fora da geladeira até amadurecerem. Enrole plástico filme no cabinho do cacho de bananas para retardar o amadurecimento excessivo.</p>
             </div>
 
-            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
-              <div class="flex items-center gap-2 font-bold text-amber-800 text-sm mb-2">
-                <span>🥕</span> Cenoura e Raízes
-              </div>
-              <p class="text-xs text-gray-700 leading-relaxed">
-                Corte as ramas verdes antes de armazenar (elas puxam a umidade da raiz) e guarde em saco plástico perfurado na gaveta inferior da geladeira.
-              </p>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+              <div class="font-bold text-amber-800 text-sm mb-2">🥕 Cenoura e Raízes</div>
+              <p class="text-xs text-gray-700 leading-relaxed">Corte as ramas verdes antes de armazenar e guarde em saco plástico perfurado na gaveta inferior da geladeira.</p>
             </div>
           </div>
         </section>
 
-        <!-- Receitas para Aproveitamento -->
         <section class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+          <div class="flex items-center justify-between mb-4 border-b pb-3">
             <h2 class="font-bold text-gray-800 text-lg flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-brand-green"></i> Receitas Rápidas de Aproveitamento
+              <i class="fa-solid fa-utensils text-green-600"></i> Receitas Rápidas de Aproveitamento
             </h2>
-            <span class="text-xs text-gray-500 font-medium">Evite o desperdício na cozinha</span>
+            <span class="text-xs text-gray-500">Evite o desperdício</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="border border-gray-200 rounded-xl p-4 hover:border-green-400 transition-colors flex flex-col justify-between">
+
+            <div class="border rounded-xl p-4 flex flex-col justify-between">
               <div>
-                <span class="inline-block bg-red-100 text-red-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">
-                  Ideal para Tomates Maduros
-                </span>
+                <span class="inline-block bg-red-100 text-red-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">Ideal para Tomates Maduros</span>
                 <h3 class="font-bold text-gray-800 text-base mb-1.5">Molho Rústico Assado</h3>
-                <p class="text-xs text-gray-600 leading-relaxed">
-                  Asse tomates muito maduros com alho, azeite, sal e manjericão por 25 minutos. Bata tudo no liquidificador e congele em potes individuais.
-                </p>
+                <p class="text-xs text-gray-600 leading-relaxed">Asse tomates maduros com alho, azeite, sal e manjericão por 25 minutos. Bata tudo no liquidificador e congele.</p>
               </div>
-              <div class="mt-3 pt-2 border-t border-gray-100 text-[11px] text-gray-500 flex items-center gap-3">
-                <span><i class="fa-regular fa-clock"></i> 30 min</span>
-                <span><i class="fa-solid fa-fire-burner"></i> Fácil</span>
-              </div>
+              <div class="mt-3 pt-2 border-t text-[11px] text-gray-500">30 min · Fácil</div>
             </div>
 
-            <div class="border border-gray-200 rounded-xl p-4 hover:border-green-400 transition-colors flex flex-col justify-between">
+            <div class="border rounded-xl p-4 flex flex-col justify-between">
               <div>
-                <span class="inline-block bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">
-                  Ideal para Bananas Passadas
-                </span>
+                <span class="inline-block bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">Ideal para Bananas Passadas</span>
                 <h3 class="font-bold text-gray-800 text-base mb-1.5">Panqueca Fit de Banana</h3>
-                <p class="text-xs text-gray-600 leading-relaxed">
-                  Amasse 2 bananas bem maduras, misture com 2 ovos, 4 colheres de aveia e canela. Doure na frigideira untada por 2 minutos de cada lado.
-                </p>
+                <p class="text-xs text-gray-600 leading-relaxed">Amasse 2 bananas maduras, misture com 2 ovos, 4 colheres de aveia e canela. Doure na frigideira.</p>
               </div>
-              <div class="mt-3 pt-2 border-t border-gray-100 text-[11px] text-gray-500 flex items-center gap-3">
-                <span><i class="fa-regular fa-clock"></i> 10 min</span>
-                <span><i class="fa-solid fa-fire-burner"></i> Muito Fácil</span>
-              </div>
+              <div class="mt-3 pt-2 border-t text-[11px] text-gray-500">10 min · Muito Fácil</div>
             </div>
 
-            <div class="border border-gray-200 rounded-xl p-4 hover:border-green-400 transition-colors flex flex-col justify-between">
+            <div class="border rounded-xl p-4 flex flex-col justify-between">
               <div>
-                <span class="inline-block bg-green-100 text-green-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">
-                  Ideal para Cenoura e Folhas
-                </span>
+                <span class="inline-block bg-green-100 text-green-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">Ideal para Cenoura e Folhas</span>
                 <h3 class="font-bold text-gray-800 text-base mb-1.5">Refogado Colorido de Talos</h3>
-                <p class="text-xs text-gray-600 leading-relaxed">
-                  Pique cenouras, folhas murchas e talos bem fininhos. Refogue com cebola, alho e shoyu por 8 minutos para acompanhar arroz ou omeletes.
-                </p>
+                <p class="text-xs text-gray-600 leading-relaxed">Pique cenouras, folhas e talos. Refogue com cebola, alho e shoyu por 8 minutos.</p>
               </div>
-              <div class="mt-3 pt-2 border-t border-gray-100 text-[11px] text-gray-500 flex items-center gap-3">
-                <span><i class="fa-regular fa-clock"></i> 15 min</span>
-                <span><i class="fa-solid fa-fire-burner"></i> Fácil</span>
-              </div>
+              <div class="mt-3 pt-2 border-t text-[11px] text-gray-500">15 min · Fácil</div>
             </div>
+
           </div>
         </section>
-
       </div>
 
-      <!-- VISÃO ALTERNATIVA (EXIBIDA AO CLICAR EM "MEUS VEGETAIS") -->
+      <!-- MEUS VEGETAIS -->
       <div id="meusVegetaisContainer" class="hidden">
-        
-        <!-- BARRA DE AÇÕES (BUSCA + BOTÃO CADASTRAR) -->
-        <section class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 border border-gray-200 rounded-xl mb-6 shadow-sm">
+
+        <section class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 border rounded-xl mb-6 shadow-sm">
           <div class="relative w-full sm:w-80">
             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
               <i class="fa-solid fa-magnifying-glass"></i>
             </span>
-            <input 
-              type="text" 
-              id="searchInput" 
-              oninput="renderVegetables()"
-              placeholder="Buscar vegetal..." 
-              class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm transition-all"
-            >
+            <input type="text" id="searchInput" oninput="renderVegetables()"
+              placeholder="Buscar vegetal..."
+              class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
           </div>
 
-          <button 
-            onclick="openModal()" 
-            class="w-full sm:w-auto bg-brand-green border border-brand-darkGreen hover:bg-green-600 text-white font-bold py-2.5 px-5 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all transform active:scale-95 text-sm"
-          >
+          <button onclick="openModal()"
+            class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-5 rounded-lg flex items-center justify-center gap-2 shadow-sm text-sm">
             <i class="fa-solid fa-plus"></i> CADASTRAR VEGETAL
           </button>
         </section>
 
-        <!-- TABELA / LISTA "MEUS VEGETAIS" -->
-        <section id="vegetablesListSection" class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-          <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+        <section class="bg-white border rounded-xl overflow-hidden shadow-sm">
+          <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
             <h2 class="font-bold text-gray-700 text-lg flex items-center gap-2">
               <i class="fa-solid fa-carrot text-green-600"></i> Meus Vegetais Cadastrados
             </h2>
-            <span id="totalItemsBadge" class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-              0 itens
-            </span>
+            <span id="totalItemsBadge" class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">0 itens</span>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600">
-              <thead class="bg-gray-100 text-gray-700 uppercase text-xs border-b border-gray-200">
+              <thead class="bg-gray-100 text-gray-700 uppercase text-xs border-b">
                 <tr>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Vegetal</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Data Compra</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Data Validade</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold text-center">Qtd.</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold text-center">Estado</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold text-center">Ações</th>
+                  <th class="py-3.5 px-4">Vegetal</th>
+                  <th class="py-3.5 px-4">Data Compra</th>
+                  <th class="py-3.5 px-4">Data Validade</th>
+                  <th class="py-3.5 px-4 text-center">Qtd.</th>
+                  <th class="py-3.5 px-4 text-center">Estado</th>
+                  <th class="py-3.5 px-4 text-center">Ações</th>
                 </tr>
               </thead>
-              <tbody id="vegetableTableBody" class="divide-y divide-gray-200">
-                <!-- Conteúdo Dinâmico Gerado via JavaScript -->
-              </tbody>
+              <tbody id="vegetableTableBody" class="divide-y divide-gray-200"></tbody>
             </table>
           </div>
 
-          <!-- Estado Vazio -->
           <div id="emptyState" class="hidden text-center py-12 px-4">
             <div class="text-4xl text-gray-300 mb-3">🥦</div>
             <p class="text-gray-500 font-medium">Nenhum vegetal encontrado.</p>
             <p class="text-xs text-gray-400 mt-1">Cadastre novos itens para começar a monitorar a validade!</p>
           </div>
         </section>
-
       </div>
-
     </main>
 
     <!-- ABA 2: CALENDÁRIO -->
     <main id="aba-calendario" class="conteudo-aba hidden p-4 md:p-6 max-w-2xl mx-auto">
+
       <div class="mb-6 text-center sm:text-left">
         <h2 class="text-2xl font-bold text-gray-800">Calendário de Validade</h2>
         <p class="text-sm text-gray-500">Veja em quais dias os seus alimentos precisam ser consumidos.</p>
       </div>
 
-      <!-- Card do Calendário Dinâmico -->
-      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 mb-6 shadow-sm">
+      <div class="bg-gray-50 border rounded-2xl p-5 mb-6 shadow-sm">
         <div class="flex justify-between items-center font-bold text-gray-700 mb-4">
-          <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-gray-200 transition-colors">
+          <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-gray-200">
             <i class="fa-solid fa-chevron-left"></i>
           </button>
           <span id="calendarMonthYear" class="text-base font-bold capitalize"></span>
-          <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-gray-200 transition-colors">
+          <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-gray-200">
             <i class="fa-solid fa-chevron-right"></i>
           </button>
         </div>
@@ -400,8 +273,7 @@
 
         <div id="calendarDaysGrid" class="grid grid-cols-7 gap-2 text-center text-xs"></div>
 
-        <!-- Legenda -->
-        <div class="flex justify-around items-center mt-6 pt-4 border-t border-gray-200 text-[11px] text-gray-600">
+        <div class="flex flex-wrap justify-around items-center gap-2 mt-6 pt-4 border-t text-[11px] text-gray-600">
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span> Atenção crítica</div>
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-400"></span> Consumir em breve</div>
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span> Fresco / Seguro</div>
@@ -409,760 +281,1022 @@
       </div>
 
       <h3 class="font-bold text-gray-800 text-sm mb-3">Próximos vencimentos</h3>
-      <div id="upcomingList" class="space-y-3">
-        <!-- Renderizado pelo JS -->
-      </div>
+      <div id="upcomingList" class="space-y-3"></div>
     </main>
 
     <!-- ABA 3: IMPACTO -->
     <main id="aba-impacto" class="conteudo-aba hidden p-4 md:p-6 max-w-4xl mx-auto">
+
       <div class="mb-6 text-center sm:text-left">
-        <h2 class="text-2xl font-bold text-gray-800 flex items-center justify-center sm:justify-start gap-2">
-          <span>🌎</span> Meu Impacto
-        </h2>
-        <p class="text-sm text-gray-500">Indicadores de alimentos aproveitados e o desperdício evitado pela sua gestão.</p>
+        <h2 class="text-2xl font-bold text-gray-800">🌎 Meu Impacto</h2>
+        <p class="text-sm text-gray-500">Indicadores de alimentos aproveitados e desperdício evitado.</p>
       </div>
 
-      <!-- CARDS DE METRICAS DE IMPACTO -->
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+
         <div class="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-4 shadow-sm">
-          <div class="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center text-xl font-bold">
-            <i class="fa-solid fa-leaf"></i>
-          </div>
+          <div class="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center text-xl"><i class="fa-solid fa-leaf"></i></div>
           <div>
             <span class="text-xs text-gray-500 font-semibold uppercase">Aproveitados</span>
             <h3 id="impactAproveitados" class="text-2xl font-extrabold text-green-700">18 kg</h3>
-            <p class="text-[11px] text-green-600 font-medium">92% dos vegetais totais</p>
+            <p class="text-[11px] text-green-600">92% dos vegetais totais</p>
           </div>
         </div>
 
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center gap-4 shadow-sm">
-          <div class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl font-bold">
-            <i class="fa-solid fa-piggy-bank"></i>
-          </div>
+          <div class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl"><i class="fa-solid fa-piggy-bank"></i></div>
           <div>
             <span class="text-xs text-gray-500 font-semibold uppercase">Economia Estimada</span>
             <h3 id="impactEconomia" class="text-2xl font-extrabold text-blue-700">R$ 145,00</h3>
-            <p class="text-[11px] text-blue-600 font-medium">Neste mês</p>
+            <p class="text-[11px] text-blue-600">Neste mês</p>
           </div>
         </div>
 
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-4 shadow-sm">
-          <div class="w-12 h-12 bg-emerald-600 text-white rounded-full flex items-center justify-center text-xl font-bold">
-            <i class="fa-solid fa-cloud-arrow-down"></i>
-          </div>
+          <div class="w-12 h-12 bg-emerald-600 text-white rounded-full flex items-center justify-center text-xl"><i class="fa-solid fa-cloud-arrow-down"></i></div>
           <div>
             <span class="text-xs text-gray-500 font-semibold uppercase">CO₂ Evitado</span>
             <h3 id="impactCO2" class="text-2xl font-extrabold text-emerald-800">24 kg</h3>
-            <p class="text-[11px] text-emerald-600 font-medium">Redução na pegada ambiental</p>
+            <p class="text-[11px] text-emerald-600">Redução na pegada ambiental</p>
           </div>
         </div>
+
       </section>
 
-      <!-- SEÇÃO DE DESPERDÍCIOS REGISTRADOS -->
-      <section class="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-6 shadow-sm">
-        <h3 class="font-bold text-gray-800 text-sm mb-4 flex items-center gap-2">
+      <section class="bg-gray-50 border rounded-xl p-5 mb-6 shadow-sm">
+        <h3 class="font-bold text-gray-800 text-sm mb-4">
           <i class="fa-solid fa-trash-can text-red-500"></i> Desperdícios Registrados (Banco de Dados)
         </h3>
-        <div id="desperdiciosContainer" class="space-y-3">
-          <!-- Gerado via JS com base na tabela desperdicios -->
-        </div>
+        <div id="desperdiciosContainer" class="space-y-3"></div>
       </section>
 
-      <!-- DICAS SUSTENTÁVEIS -->
       <section class="bg-green-50 border border-green-200 rounded-xl p-4 flex items-start gap-3">
-        <div class="text-green-600 text-xl mt-0.5">💡</div>
+        <div class="text-green-600 text-xl">💡</div>
         <div class="text-xs text-green-900 leading-relaxed">
-          <strong>Dica Pro:</strong> Congelar vegetais que estão na faixa de <i>Atenção Crítica</i> antes de vencerem permite utilizá-los em sopas e molhos mais tarde, mantendo o seu aproveitamento em 100%!
+          <strong>Dica Pro:</strong> Congelar vegetais que estão na faixa de Atenção Crítica antes de vencerem permite utilizá-los em sopas e molhos mais tarde.
         </div>
       </section>
-
     </main>
-
   </div>
 
-  <!-- MODAL DE PERFIL / BANCO DE DADOS (USUÁRIO, FORNECEDOR, CLIENTE) -->
+  <!-- MODAL PERFIL -->
   <div id="perfilInfoModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border border-gray-200 overflow-hidden">
-      
-      <!-- Modal Header -->
-      <div class="bg-green-50 px-6 py-4 border-b border-green-100 flex justify-between items-center">
-        <h3 id="perfilModalTitle" class="font-bold text-green-900 text-lg flex items-center gap-2">
-          <!-- Título preenchido via JS -->
-        </h3>
-        <button onclick="fecharPerfilModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">
-          &times;
-        </button>
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border overflow-hidden">
+
+      <div class="bg-green-50 px-6 py-4 border-b flex justify-between items-center">
+        <h3 id="perfilModalTitle" class="font-bold text-green-900 text-lg"></h3>
+        <button onclick="fecharPerfilModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
       </div>
 
-      <!-- Modal Body -->
-      <div id="perfilModalBody" class="p-6 space-y-4 text-sm text-gray-700">
-        <!-- Dados do perfil exibidos aqui via JS -->
-      </div>
+      <div id="perfilModalBody" class="p-6 space-y-4 text-sm text-gray-700"></div>
 
-      <!-- Modal Footer -->
-      <div class="bg-gray-50 px-6 py-3 border-t border-gray-100 flex justify-end">
-        <button onclick="fecharPerfilModal()" class="px-4 py-2 bg-brand-green text-white font-bold rounded-lg hover:bg-green-600 transition-colors text-xs">
-          Fechar
-        </button>
+      <div class="bg-gray-50 px-6 py-3 border-t flex justify-end">
+        <button onclick="fecharPerfilModal()" class="px-4 py-2 bg-green-600 text-white font-bold rounded-lg text-xs">Fechar</button>
       </div>
-
     </div>
   </div>
 
-  <!-- MODAL DE CADASTRO / EDIÇÃO DE VEGETAL -->
+  <!-- MODAL CADASTRO / EDIÇÃO -->
   <div id="vegetableModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border border-gray-200 overflow-hidden transform transition-all">
-      
-      <!-- Modal Header -->
-      <div class="bg-green-50 px-6 py-4 border-b border-green-100 flex justify-between items-center">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border overflow-hidden">
+
+      <div class="bg-green-50 px-6 py-4 border-b flex justify-between items-center">
         <h3 id="modalTitle" class="font-bold text-green-900 text-lg">Cadastrar Novo Vegetal</h3>
-        <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">
-          &times;
-        </button>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
       </div>
 
-      <!-- Modal Form -->
       <form id="vegetableForm" onsubmit="saveVegetable(event)" class="p-6 space-y-4">
+
         <input type="hidden" id="vegetableId">
 
         <div>
           <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegName">Nome do Vegetal</label>
-          <input 
-            type="text" 
-            id="vegName" 
-            required 
-            placeholder="Ex: Tomate, Alface, Cenoura..." 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
-          >
+          <input type="text" id="vegName" required placeholder="Ex: Tomate, Alface, Cenoura..."
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegBuyDate">Data de Compra</label>
-            <input 
-              type="date" 
-              id="vegBuyDate" 
-              required 
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
-            >
+            <input type="date" id="vegBuyDate" required
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
           </div>
+
           <div>
             <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegExpDate">Data de Validade</label>
-            <input 
-              type="date" 
-              id="vegExpDate" 
-              required 
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
-            >
+            <input type="date" id="vegExpDate" required
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-gray-700 uppercase mb-1" for="vegQty">Quantidade / Unidades</label>
-          <input 
-            type="number" 
-            id="vegQty" 
-            min="1" 
-            value="1" 
-            required 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
-          >
+          <input type="number" id="vegQty" min="1" value="1" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
         </div>
 
-        <!-- Modal Footer -->
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-          <button 
-            type="button" 
-            onclick="closeModal()" 
-            class="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-100 font-medium transition-colors"
-          >
-            Cancelar
-          </button>
-          <button 
-            type="submit" 
-            class="px-5 py-2 bg-brand-green border border-brand-darkGreen text-white text-sm rounded-lg font-bold hover:bg-green-600 transition-colors shadow-sm"
-          >
-            Salvar
-          </button>
+        <div class="flex justify-end gap-3 pt-4 border-t">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border text-gray-700 text-sm rounded-lg hover:bg-gray-100">Cancelar</button>
+          <button type="submit" id="btnSalvarVegetal" class="px-5 py-2 bg-green-600 text-white text-sm rounded-lg font-bold hover:bg-green-700">Salvar</button>
         </div>
+
       </form>
-
     </div>
   </div>
 
 </div>
-  <!-- JAVASCRIPT APP LOGIC -->
-  <script>
-    let currentCalendarDate = new Date();
-    let mostrandoMeusVegetais = false;
 
-    // BANCO DE DADOS EXATAMENTE COMO NO SCRIPT SQL (projeto_AlertaVegetal)
-    const database = {
-      usuarios: [
+<!-- BIBLIOTECAS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+// ==========================================
+// VARIÁVEIS PRINCIPAIS
+// ==========================================
+
+let currentCalendarDate = new Date();
+let mostrandoMeusVegetais = false;
+let vegetables = [];
+let salvandoVegetal = false;
+
+const database = {
+    usuarios: [
         { id: 1, nome: "Admin Sistema", email: "admin@alertavegetal.com", senha: "••••••••" }
-      ],
-      fornecedores: [
+    ],
+    fornecedores: [
         { id: 1, nome: "Horta Verde", telefone: "449897889", email: "hortaverde@gmail.com", endereco: "Rua das Flores, 100" },
         { id: 2, nome: "Fazenda Boa Colheita", telefone: "4456678979", email: "boacolheita@gmail.com", endereco: "Estrada Rural, 50" }
-      ],
-      clientes: [
+    ],
+    clientes: [
         { id: 1, nome: "Maria Oliveira", telefone: "4459978677", email: "maria@gmail.com", endereco: "Rua Paraná, 200" },
         { id: 2, nome: "Joao Santos", telefone: "4459967898", email: "joao@gmail.com", endereco: "Rua Brasil, 300" }
-      ],
-      desperdicios: []
+    ],
+    desperdicios: []
+};
+
+
+// ==========================================
+// DATAS
+// ==========================================
+
+function getRelativeDate(daysOffset = 0) {
+    const data = new Date();
+    data.setDate(data.getDate() + daysOffset);
+
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+function normalizarData(data) {
+    if (data === null || data === undefined || data === '') {
+        return '';
+    }
+
+    if (data instanceof Date) {
+        if (isNaN(data.getTime())) return '';
+
+        const ano = data.getFullYear();
+        const mes = String(data.getMonth() + 1).padStart(2, '0');
+        const dia = String(data.getDate()).padStart(2, '0');
+
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    const valor = String(data).trim();
+
+    // Formato YYYY-MM-DD
+    let match = valor.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+    if (match) {
+        const ano = Number(match[1]);
+        const mes = Number(match[2]);
+        const dia = Number(match[3]);
+
+        const teste = new Date(Date.UTC(ano, mes - 1, dia));
+
+        if (
+            teste.getUTCFullYear() !== ano ||
+            teste.getUTCMonth() !== mes - 1 ||
+            teste.getUTCDate() !== dia
+        ) {
+            return '';
+        }
+
+        return `${match[1]}-${match[2]}-${match[3]}`;
+    }
+
+    // Formato DD/MM/YYYY
+    match = valor.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+    if (match) {
+        const dia = Number(match[1]);
+        const mes = Number(match[2]);
+        const ano = Number(match[3]);
+
+        const teste = new Date(Date.UTC(ano, mes - 1, dia));
+
+        if (
+            teste.getUTCFullYear() !== ano ||
+            teste.getUTCMonth() !== mes - 1 ||
+            teste.getUTCDate() !== dia
+        ) {
+            return '';
+        }
+
+        return `${match[3]}-${match[2]}-${match[1]}`;
+    }
+
+    return '';
+}
+
+function formatDateBR(data) {
+    const dataNormalizada = normalizarData(data);
+
+    if (!dataNormalizada) return '-';
+
+    const [ano, mes, dia] = dataNormalizada.split('-');
+
+    return `${dia}/${mes}/${ano}`;
+}
+
+function getDaysToExpiration(expDateStr) {
+    const dataValidade = normalizarData(expDateStr);
+
+    if (!dataValidade) return null;
+
+    const hoje = getRelativeDate();
+
+    const [anoHoje, mesHoje, diaHoje] = hoje.split('-').map(Number);
+    const [anoVal, mesVal, diaVal] = dataValidade.split('-').map(Number);
+
+    const hojeUTC = Date.UTC(anoHoje, mesHoje - 1, diaHoje);
+    const validadeUTC = Date.UTC(anoVal, mesVal - 1, diaVal);
+
+    return Math.round((validadeUTC - hojeUTC) / 86400000);
+}
+
+
+// ==========================================
+// STATUS DOS VEGETAIS
+// ==========================================
+
+function calculateStatus(expDateStr, estadoText) {
+    const days = getDaysToExpiration(expDateStr);
+
+    if (days === null) {
+        return {
+            key: 'invalido',
+            label: 'Sem validade',
+            badgeClass: 'bg-gray-100 text-gray-700 border-gray-300',
+            calendarClass: 'bg-gray-100 text-gray-700 font-bold rounded-full',
+            icon: 'fa-calendar-xmark'
+        };
+    }
+
+    if (estadoText === 'Estragado' || days < 0) {
+        return {
+            key: 'critico',
+            label: 'Vencido',
+            badgeClass: 'bg-red-100 text-red-700 border-red-300',
+            calendarClass: 'bg-red-100 text-red-700 font-bold rounded-full',
+            icon: 'fa-triangle-exclamation'
+        };
+    }
+
+    if (days <= 2) {
+        return {
+            key: 'critico',
+            label: 'Atenção Crítica',
+            badgeClass: 'bg-red-100 text-red-700 border-red-300',
+            calendarClass: 'bg-red-100 text-red-700 font-bold rounded-full',
+            icon: 'fa-triangle-exclamation'
+        };
+    }
+
+    if (days <= 5) {
+        return {
+            key: 'alerta',
+            label: 'Consumir em Breve',
+            badgeClass: 'bg-green-100 text-green-800 border-green-300',
+            calendarClass: 'bg-green-100 text-green-800 font-bold rounded-full',
+            icon: 'fa-clock'
+        };
+    }
+
+    return {
+        key: 'seguro',
+        label: 'Fresco & Seguro',
+        badgeClass: 'bg-blue-100 text-blue-800 border-blue-300',
+        calendarClass: 'bg-blue-100 text-blue-800 font-bold rounded-full',
+        icon: 'fa-circle-check'
     };
+}
 
-    function getRelativeDate(daysOffset) {
-      const d = new Date();
-      d.setDate(d.getDate() + daysOffset);
-      return d.toISOString().split('T')[0];
-    }
 
-    let vegetables = [];
+// ==========================================
+// COMUNICAÇÃO COM FLASK / MYSQL
+// ==========================================
 
-    // CARREGAR VEGETAIS DO MYSQL
 async function carregarVegetais() {
-  try {
-    const resposta = await fetch('/api/vegetais');
+    try {
+        const resposta = await fetch('/api/vegetais');
 
-    if (!resposta.ok) {
-      throw new Error('Erro ao buscar vegetais.');
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+
+        if (!Array.isArray(dados)) {
+            throw new Error(dados.erro || 'A API não retornou uma lista.');
+        }
+
+        console.table(dados);
+
+        vegetables = dados.map(item => {
+            const compra = item.dataCompra || item.data_compra || '';
+            const validade = item.dataValidade || item.data_validade || '';
+
+            return {
+                id: String(item.id),
+                name: item.nome ?? item.name ?? '',
+                buyDate: normalizarData(compra),
+                expDate: normalizarData(validade),
+                quantity: Number(item.quantidade ?? item.quantity) || 0,
+                estado: item.estado || 'Bom',
+                categoria: item.categoria || ''
+            };
+        });
+
+        atualizarTudo();
+
+    } catch (erro) {
+        console.error('Erro ao carregar vegetais:', erro);
+        alert('Não foi possível carregar seus vegetais. Verifique o servidor.');
     }
+}
 
-    const dados = await resposta.json();
+async function carregarUsuarios() {
+    try {
+        const resposta = await fetch('/api/usuarios');
 
-    vegetables = dados.map(item => ({
-      id: String(item.id),
-      name: item.nome,
-      buyDate: item.dataCompra,
-      expDate: item.dataValidade,
-      quantity: item.quantidade,
-      estado: item.estado
-    }));
+        if (resposta.ok) {
+            database.usuarios = await resposta.json();
+        }
+    } catch (erro) {
+        console.warn('API de usuários indisponível:', erro);
+    }
+}
 
+function atualizarTudo() {
     renderVegetables();
     renderCalendar();
     updateDashboardCounts();
-
-  } catch (erro) {
-    console.error('Erro ao carregar vegetais:', erro);
-    alert('Não foi possível carregar seus vegetais.');
-  }
+    renderImpacto();
 }
 
-    // NAVEGAÇÃO ENTRE ABAS
-    function trocarAba(nome) {
-      document.querySelectorAll('.conteudo-aba').forEach(tela => {
+
+// ==========================================
+// NAVEGAÇÃO
+// ==========================================
+
+function trocarAba(nome) {
+    document.querySelectorAll('.conteudo-aba').forEach(tela => {
         tela.classList.add('hidden');
-      });
+    });
 
-      document.getElementById('aba-' + nome).classList.remove('hidden');
+    document.getElementById('aba-' + nome).classList.remove('hidden');
 
-      document.querySelectorAll('.aba').forEach(botao => {
+    document.querySelectorAll('.aba').forEach(botao => {
         botao.classList.remove('ativa');
-      });
+    });
 
-      const indice = {
+    const indice = {
         geladeira: 0,
         calendario: 1,
         impacto: 2
-      };
+    };
 
-      document.querySelectorAll('.aba')[indice[nome]].classList.add('ativa');
-      
-      if (nome === 'geladeira') {
-        atualizarVisaoGeladeira(false);
-      } else if (nome === 'calendario') {
-        renderCalendar();
-      } else if (nome === 'impacto') {
-        renderImpacto();
-      }
-    }
+    document.querySelectorAll('.aba')[indice[nome]].classList.add('ativa');
 
-    // ALTERNAR ENTRE "DICAS & RECEITAS" E "MEUS VEGETAIS"
-    function atualizarVisaoGeladeira(exibirVegetais) {
-      mostrandoMeusVegetais = exibirVegetais;
-      const dicasSection = document.getElementById('dicasEReceitasSection');
-      const vegetaisSection = document.getElementById('meusVegetaisContainer');
-      const btnText = document.getElementById('btnViewText');
-      const btnIcon = document.getElementById('btnViewIcon');
+    if (nome === 'geladeira') atualizarVisaoGeladeira(false);
+    if (nome === 'calendario') renderCalendar();
+    if (nome === 'impacto') renderImpacto();
+}
 
-      if (mostrandoMeusVegetais) {
-        dicasSection.classList.add('hidden');
-        vegetaisSection.classList.remove('hidden');
+function atualizarVisaoGeladeira(exibirVegetais) {
+    mostrandoMeusVegetais = exibirVegetais;
+
+    const dicas = document.getElementById('dicasEReceitasSection');
+    const vegetais = document.getElementById('meusVegetaisContainer');
+    const btnText = document.getElementById('btnViewText');
+    const btnIcon = document.getElementById('btnViewIcon');
+
+    if (mostrandoMeusVegetais) {
+        dicas.classList.add('hidden');
+        vegetais.classList.remove('hidden');
         btnText.textContent = 'Dicas & Receitas';
         btnIcon.className = 'fa-solid fa-book-open';
         renderVegetables();
-      } else {
-        vegetaisSection.classList.add('hidden');
-        dicasSection.classList.remove('hidden');
+    } else {
+        vegetais.classList.add('hidden');
+        dicas.classList.remove('hidden');
         btnText.textContent = 'Meus Vegetais';
         btnIcon.className = 'fa-solid fa-list-check';
-      }
     }
+}
 
-    function toggleMainView() {
-      // Garante que estamos na aba principal antes de alternar a visão
-      document.querySelectorAll('.conteudo-aba').forEach(tela => tela.classList.add('hidden'));
-      document.getElementById('aba-geladeira').classList.remove('hidden');
-      document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
-      document.querySelectorAll('.aba')[0].classList.add('ativa');
+function toggleMainView() {
+    document.querySelectorAll('.conteudo-aba').forEach(tela => {
+        tela.classList.add('hidden');
+    });
 
-      atualizarVisaoGeladeira(!mostrandoMeusVegetais);
-    }
+    document.getElementById('aba-geladeira').classList.remove('hidden');
 
-    // CARREGAR USUÁRIOS DA API (COM FALLBACK LOCAL)
-    async function carregarUsuarios() {
-      try {
-        const resposta = await fetch('/api/usuarios');
-        if (resposta.ok) {
-          database.usuarios = await resposta.json();
-        }
-      } catch (erro) {
-        console.warn('API /api/usuarios indisponível, usando dados locais:', erro);
-      }
-    }
+    document.querySelectorAll('.aba').forEach(botao => {
+        botao.classList.remove('ativa');
+    });
 
-    // DROPDOWN DO PERFIL
-    function togglePerfilDropdown(e) {
-      if (e) e.stopPropagation();
-      const dropdown = document.getElementById('perfilDropdown');
-      dropdown.classList.toggle('hidden');
-    }
+    document.querySelectorAll('.aba')[0].classList.add('ativa');
 
-    function fecharPerfilDropdownFora(e) {
-      const dropdown = document.getElementById('perfilDropdown');
-      const btnPerfil = document.getElementById('btnPerfil');
-      if (dropdown && !dropdown.contains(e.target) && e.target !== btnPerfil && !btnPerfil.contains(e.target)) {
+    atualizarVisaoGeladeira(!mostrandoMeusVegetais);
+}
+
+
+// ==========================================
+// PERFIL
+// ==========================================
+
+function togglePerfilDropdown(e) {
+    if (e) e.stopPropagation();
+    document.getElementById('perfilDropdown').classList.toggle('hidden');
+}
+
+function fecharPerfilDropdownFora(e) {
+    const dropdown = document.getElementById('perfilDropdown');
+    const btn = document.getElementById('btnPerfil');
+
+    if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
         dropdown.classList.add('hidden');
-      }
+    }
+}
+
+async function abrirPerfilModal(tipo, event, index = 0) {
+    if (event) event.stopPropagation();
+
+    document.getElementById('perfilDropdown').classList.add('hidden');
+
+    const title = document.getElementById('perfilModalTitle');
+    const body = document.getElementById('perfilModalBody');
+    const modal = document.getElementById('perfilInfoModal');
+
+    if (tipo === 'usuario') await carregarUsuarios();
+
+    const listas = {
+        usuario: database.usuarios,
+        fornecedor: database.fornecedores,
+        cliente: database.clientes
+    };
+
+    const lista = listas[tipo] || [];
+
+    const titulos = {
+        usuario: 'Perfil do Usuário',
+        fornecedor: 'Dados do Fornecedor',
+        cliente: 'Dados do Cliente'
+    };
+
+    const icones = {
+        usuario: 'fa-user-gear',
+        fornecedor: 'fa-truck-field',
+        cliente: 'fa-address-book'
+    };
+
+    title.innerHTML = `<i class="fa-solid ${icones[tipo]} text-green-600"></i> ${titulos[tipo]}`;
+
+    if (!lista.length) {
+        body.innerHTML = '<p class="text-gray-500">Não existem registros cadastrados.</p>';
+        modal.classList.remove('hidden');
+        return;
     }
 
-    // EXIBIÇÃO DE DADOS DO BANCO DE DADOS NO MODAL
-    async function abrirPerfilModal(tipo, event, index = 0) {
-      if (event) event.stopPropagation();
-      document.getElementById('perfilDropdown').classList.add('hidden');
+    const data = lista[index] || lista[0];
 
-      const title = document.getElementById('perfilModalTitle');
-      const body = document.getElementById('perfilModalBody');
-      const modal = document.getElementById('perfilInfoModal');
+    const opcoes = lista.map((item, idx) =>
+        `<option value="${idx}" ${idx === index ? 'selected' : ''}>${item.nome}</option>`
+    ).join('');
 
-      if (tipo === 'usuario') {
-        await carregarUsuarios();
-        const lista = database.usuarios;
+    let campos = '';
 
-        if (lista.length === 0) {
-          title.innerHTML = '<i class="fa-solid fa-user-gear text-green-600"></i> Perfil do Usuário';
-          body.innerHTML = '<p class="text-gray-500">Não existem usuários cadastrados.</p>';
-          modal.classList.remove('hidden');
-          return;
-        }
-
-        const data = lista[index];
-        let selectOptions = lista.map((item, idx) => 
-          `<option value="${idx}" ${idx === index ? 'selected' : ''}>${item.nome}</option>`
-        ).join('');
-
-        title.innerHTML = '<i class="fa-solid fa-user-gear text-green-600"></i> Perfil do Usuário';
-        body.innerHTML = `
-          <div class="mb-3">
-            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">Selecionar Usuário (ID: ${data.id})</label>
-            <select onchange="abrirPerfilModal('usuario', null, parseInt(this.value))" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white">
-              ${selectOptions}
-            </select>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Nome</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg font-semibold text-gray-800">${data.nome}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">E-mail</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800">${data.email}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Senha</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg font-mono text-gray-800">${data.senha}</div>
-            </div>
-          </div>
+    if (tipo === 'usuario') {
+        campos = `
+            ${campoPerfil('Nome', data.nome)}
+            ${campoPerfil('E-mail', data.email)}
+            ${campoPerfil('Senha', data.senha)}
         `;
-      } else if (tipo === 'fornecedor') {
-        const lista = database.fornecedores;
-        const data = lista[index];
-
-        let selectOptions = lista.map((item, idx) => 
-          `<option value="${idx}" ${idx === index ? 'selected' : ''}>${item.nome}</option>`
-        ).join('');
-
-        title.innerHTML = '<i class="fa-solid fa-truck-field text-green-600"></i> Dados do Fornecedor';
-        body.innerHTML = `
-          <div class="mb-3">
-            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">Selecionar Fornecedor (ID: ${data.id})</label>
-            <select onchange="abrirPerfilModal('fornecedor', null, parseInt(this.value))" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white">
-              ${selectOptions}
-            </select>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Nome</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg font-semibold text-gray-800">${data.nome}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Telefone</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800">${data.telefone}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">E-mail</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800">${data.email}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Endereço</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800">${data.endereco}</div>
-            </div>
-          </div>
+    } else {
+        campos = `
+            ${campoPerfil('Nome', data.nome)}
+            ${campoPerfil('Telefone', data.telefone)}
+            ${campoPerfil('E-mail', data.email)}
+            ${campoPerfil('Endereço', data.endereco)}
         `;
-      } else if (tipo === 'cliente') {
-        const lista = database.clientes;
-        const data = lista[index];
+    }
 
-        let selectOptions = lista.map((item, idx) => 
-          `<option value="${idx}" ${idx === index ? 'selected' : ''}>${item.nome}</option>`
-        ).join('');
-
-        title.innerHTML = '<i class="fa-solid fa-address-book text-green-600"></i> Dados do Cliente';
-        body.innerHTML = `
-          <div class="mb-3">
-            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">Selecionar Cliente (ID: ${data.id})</label>
-            <select onchange="abrirPerfilModal('cliente', null, parseInt(this.value))" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white">
-              ${selectOptions}
+    body.innerHTML = `
+        <div class="mb-3">
+            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">
+                Selecionar registro (ID: ${data.id})
+            </label>
+            <select onchange="abrirPerfilModal('${tipo}', null, parseInt(this.value))"
+                class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white">
+                ${opcoes}
             </select>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Nome</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg font-semibold text-gray-800">${data.nome}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Telefone</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800">${data.telefone}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">E-mail</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800">${data.email}</div>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-gray-500 uppercase block">Endereço</label>
-              <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800">${data.endereco}</div>
-            </div>
-          </div>
-        `;
-      }
+        </div>
+        <div class="space-y-3">${campos}</div>
+    `;
 
-      modal.classList.remove('hidden');
-    }
+    modal.classList.remove('hidden');
+}
 
-    function fecharPerfilModal() {
-      document.getElementById('perfilInfoModal').classList.add('hidden');
-    }
+function campoPerfil(nome, valor) {
+    const elemento = document.createElement('div');
 
-    // CÁLCULO DE DIAS E STATUS DE VALIDADE
-    function getDaysToExpiration(expDateStr) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const expDate = new Date(expDateStr + 'T00:00:00');
-      const diffTime = expDate - today;
-      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    }
+    elemento.innerHTML = `
+        <label class="text-xs font-bold text-gray-500 uppercase block">${nome}</label>
+        <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-800"></div>
+    `;
 
-    function calculateStatus(expDateStr, estadoText) {
-      const days = getDaysToExpiration(expDateStr);
+    elemento.querySelector('div').textContent = valor ?? '-';
 
-      if (estadoText === "Estragado" || days <= 2) {
-        return {
-          key: 'critico',
-          label: days < 0 ? 'Vencido' : 'Atenção Crítica',
-          badgeClass: 'bg-red-100 text-red-700 border-red-300',
-          calendarClass: 'bg-red-100 text-red-700 font-bold rounded-full',
-          icon: 'fa-triangle-exclamation'
-        };
-      } else if (days >= 3 && days <= 5) {
-        return {
-          key: 'alerta',
-          label: 'Consumir em Breve',
-          badgeClass: 'bg-green-100 text-green-800 border-green-300',
-          calendarClass: 'bg-green-100 text-green-800 font-bold rounded-full',
-          icon: 'fa-clock'
-        };
-      } else {
-        return {
-          key: 'seguro',
-          label: 'Fresco & Seguro',
-          badgeClass: 'bg-blue-100 text-blue-800 border-blue-300',
-          calendarClass: 'bg-blue-100 text-blue-800 font-bold rounded-full',
-          icon: 'fa-circle-check'
-        };
-      }
-    }
+    return elemento.outerHTML;
+}
 
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '-';
-      const [year, month, day] = dateStr.split('-');
-      return `${day}/${month}/${year}`;
-    }
+function fecharPerfilModal() {
+    document.getElementById('perfilInfoModal').classList.add('hidden');
+}
 
-    // RENDERIZAÇÃO DA TABELA DE VEGETAIS E CARDS
-    function renderVegetables() {
-      const search = document.getElementById('searchInput').value.toLowerCase().trim();
-      const tbody = document.getElementById('vegetableTableBody');
-      const emptyState = document.getElementById('emptyState');
-      const badge = document.getElementById('totalItemsBadge');
 
-      const filtered = vegetables.filter(v => v.name.toLowerCase().includes(search));
+// ==========================================
+// TABELA DE VEGETAIS
+// ==========================================
 
-      tbody.innerHTML = '';
-      badge.textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'}`;
+function renderVegetables() {
+    const searchInput = document.getElementById('searchInput');
+    const search = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
-      if (filtered.length === 0) {
+    const tbody = document.getElementById('vegetableTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const badge = document.getElementById('totalItemsBadge');
+
+    if (!tbody) return;
+
+    const filtered = vegetables.filter(v =>
+        String(v.name).toLowerCase().includes(search)
+    );
+
+    tbody.innerHTML = '';
+
+    badge.textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'}`;
+
+    if (filtered.length === 0) {
         emptyState.classList.remove('hidden');
-      } else {
+    } else {
         emptyState.classList.add('hidden');
+
         filtered.forEach(veg => {
-          const status = calculateStatus(veg.expDate, veg.estado);
-          const days = getDaysToExpiration(veg.expDate);
-          const daysLabel = days < 0 
-            ? `Venceu há ${Math.abs(days)}d` 
-            : days === 0 
-              ? 'Vence hoje' 
-              : `Em ${days}d`;
+            const status = calculateStatus(veg.expDate, veg.estado);
+            const days = getDaysToExpiration(veg.expDate);
 
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-gray-50 transition-colors';
-          tr.innerHTML = `
-            <td class="py-3.5 px-4 font-semibold text-gray-800">${veg.name}</td>
-            <td class="py-3.5 px-4 text-gray-600">${formatDateBR(veg.buyDate)}</td>
-            <td class="py-3.5 px-4 text-gray-600">
-              <div>${formatDateBR(veg.expDate)}</div>
-              <span class="text-[11px] text-gray-400">${daysLabel}</span>
-            </td>
-            <td class="py-3.5 px-4 text-center font-medium text-gray-700">${veg.quantity}</td>
-            <td class="py-3.5 px-4 text-center">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${status.badgeClass}">
-                <i class="fa-solid ${status.icon}"></i> ${status.label}
-              </span>
-            </td>
-            <td class="py-3.5 px-4 text-center">
-              <div class="flex justify-center gap-2">
-                <button onclick="editVegetable('${veg.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Editar">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                </button>
-                <button onclick="deleteVegetable('${veg.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Excluir">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </td>
-          `;
-          tbody.appendChild(tr);
+            let daysLabel = 'Sem data de validade';
+
+            if (days !== null) {
+                daysLabel = days < 0
+                    ? `Venceu há ${Math.abs(days)} dia(s)`
+                    : days === 0
+                        ? 'Vence hoje'
+                        : `Em ${days} dia(s)`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50 transition-colors';
+
+            tr.innerHTML = `
+                <td class="py-3.5 px-4 font-semibold text-gray-800"></td>
+                <td class="py-3.5 px-4 text-gray-600">${formatDateBR(veg.buyDate)}</td>
+                <td class="py-3.5 px-4 text-gray-600">
+                    <div>${formatDateBR(veg.expDate)}</div>
+                    <span class="text-[11px] text-gray-400">${daysLabel}</span>
+                </td>
+                <td class="py-3.5 px-4 text-center font-medium text-gray-700">${veg.quantity}</td>
+                <td class="py-3.5 px-4 text-center">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${status.badgeClass}">
+                        <i class="fa-solid ${status.icon}"></i> ${status.label}
+                    </span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                    <div class="flex justify-center gap-2">
+                        <button class="btn-editar p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Editar">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button class="btn-excluir p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="Excluir">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+
+            tr.querySelector('td').textContent = veg.name;
+
+            tr.querySelector('.btn-editar').addEventListener('click', () => {
+                editVegetable(veg.id);
+            });
+
+            tr.querySelector('.btn-excluir').addEventListener('click', () => {
+                deleteVegetable(veg.id);
+            });
+
+            tbody.appendChild(tr);
         });
-      }
-
-      updateDashboardCounts();
     }
 
-    function updateDashboardCounts() {
-      let criticos = [];
-      let alertas = [];
-      let seguros = [];
+    updateDashboardCounts();
+}
 
-      vegetables.forEach(v => {
-        const st = calculateStatus(v.expDate, v.estado);
-        if (st.key === 'critico') criticos.push(v.name);
-        else if (st.key === 'alerta') alertas.push(v.name);
-        else seguros.push(v.name);
-      });
 
-      document.getElementById('countCritico').textContent = criticos.length;
-      document.getElementById('countAlerta').textContent = alertas.length;
-      document.getElementById('countSeguro').textContent = seguros.length;
+// ==========================================
+// CONTADORES
+// ==========================================
 
-      document.getElementById('statusCriticoMsg').textContent = criticos.length > 0 
-        ? `Priorize: ${criticos.join(', ')}` 
-        : 'Nenhum vegetal está em estado crítico';
+function updateDashboardCounts() {
+    const criticos = [];
+    const alertas = [];
+    const seguros = [];
 
-      document.getElementById('statusAlertaMsg').textContent = alertas.length > 0 
-        ? `Planeje usar: ${alertas.join(', ')}` 
-        : 'Nenhum vegetal está nesta faixa';
+    vegetables.forEach(v => {
+        const status = calculateStatus(v.expDate, v.estado);
 
-      document.getElementById('statusSeguroMsg').textContent = seguros.length > 0 
-        ? `Frescos: ${seguros.join(', ')}` 
-        : 'Nenhum vegetal cadastrado';
-    }
+        if (status.key === 'critico') {
+            criticos.push(v.name);
+        } else if (status.key === 'alerta') {
+            alertas.push(v.name);
+        } else if (status.key === 'seguro') {
+            seguros.push(v.name);
+        }
+    });
 
-    // MODAL CADASTRO / EDIÇÃO DE VEGETAL
-    function openModal(veg = null) {
-      const modal = document.getElementById('vegetableModal');
-      const title = document.getElementById('modalTitle');
-      const form = document.getElementById('vegetableForm');
+    document.getElementById('countCritico').textContent = criticos.length;
+    document.getElementById('countAlerta').textContent = alertas.length;
+    document.getElementById('countSeguro').textContent = seguros.length;
 
-      form.reset();
+    document.getElementById('statusCriticoMsg').textContent =
+        criticos.length ? `Priorize: ${criticos.join(', ')}` : 'Nenhum vegetal está em estado crítico';
 
-      if (veg) {
-        title.textContent = 'Editar Vegetal';
+    document.getElementById('statusAlertaMsg').textContent =
+        alertas.length ? `Planeje usar: ${alertas.join(', ')}` : 'Nenhum vegetal está nesta faixa';
+
+    document.getElementById('statusSeguroMsg').textContent =
+        seguros.length ? `Frescos: ${seguros.join(', ')}` : 'Nenhum vegetal cadastrado';
+}
+
+
+// ==========================================
+// CADASTRAR / EDITAR
+// ==========================================
+
+function openModal(veg = null) {
+    const modal = document.getElementById('vegetableModal');
+    const form = document.getElementById('vegetableForm');
+
+    form.reset();
+
+    if (veg) {
+        document.getElementById('modalTitle').textContent = 'Editar Vegetal';
         document.getElementById('vegetableId').value = veg.id;
         document.getElementById('vegName').value = veg.name;
-        document.getElementById('vegBuyDate').value = veg.buyDate;
-        document.getElementById('vegExpDate').value = veg.expDate;
+        document.getElementById('vegBuyDate').value = normalizarData(veg.buyDate);
+        document.getElementById('vegExpDate').value = normalizarData(veg.expDate);
         document.getElementById('vegQty').value = veg.quantity;
-      } else {
-        title.textContent = 'Cadastrar Novo Vegetal';
+    } else {
+        document.getElementById('modalTitle').textContent = 'Cadastrar Novo Vegetal';
         document.getElementById('vegetableId').value = '';
-        document.getElementById('vegBuyDate').value = getRelativeDate(0);
-      }
-
-      modal.classList.remove('hidden');
+        document.getElementById('vegBuyDate').value = getRelativeDate();
+        document.getElementById('vegExpDate').value = '';
+        document.getElementById('vegQty').value = 1;
     }
 
-    function closeModal() {
-      document.getElementById('vegetableModal').classList.add('hidden');
+    modal.classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('vegetableModal').classList.add('hidden');
+}
+
+async function saveVegetable(event) {
+    event.preventDefault();
+
+    if (salvandoVegetal) return;
+
+    const id = document.getElementById('vegetableId').value;
+    const name = document.getElementById('vegName').value.trim();
+    const buyDate = normalizarData(
+        document.getElementById('vegBuyDate').value
+    );
+    const expDate = normalizarData(
+        document.getElementById('vegExpDate').value
+    );
+    const quantity = Number(
+        document.getElementById('vegQty').value
+    );
+
+    if (
+        !name ||
+        !buyDate ||
+        !expDate ||
+        !Number.isInteger(quantity) ||
+        quantity < 1
+    ) {
+        alert('Preencha todos os campos corretamente.');
+        return;
     }
 
-    function saveVegetable(event) {
-      event.preventDefault();
+    if (expDate < buyDate) {
+        alert('A validade não pode ser anterior à data de compra.');
+        return;
+    }
 
-      const id = document.getElementById('vegetableId').value;
-      const name = document.getElementById('vegName').value.trim();
-      const buyDate = document.getElementById('vegBuyDate').value;
-      const expDate = document.getElementById('vegExpDate').value;
-      const quantity = parseInt(document.getElementById('vegQty').value, 10);
+    const dados = {
+        nome: name,
+        categoria: 'Geral',
+        data_compra: buyDate,
+        data_validade: expDate,
+        quantidade: quantity
+    };
 
-      if (id) {
-        const index = vegetables.findIndex(v => v.id === id);
-        if (index !== -1) {
-          vegetables[index] = { ...vegetables[index], name, buyDate, expDate, quantity, estado: 'Bom' };
-        }
-      } else {
-        vegetables.push({
-          id: Date.now().toString(),
-          name,
-          buyDate,
-          expDate,
-          quantity,
-          estado: 'Bom'
+    const botao = document.getElementById('btnSalvarVegetal');
+
+    salvandoVegetal = true;
+    botao.disabled = true;
+    botao.textContent = 'Salvando...';
+
+    try {
+        const url = id
+            ? `/api/vegetais/${encodeURIComponent(id)}`
+            : '/api/vegetais';
+
+        const resposta = await fetch(url, {
+            method: id ? 'PUT' : 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(dados)
         });
-      }
 
-      closeModal();
-      renderVegetables();
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.erro || 'Erro ao salvar vegetal.'
+            );
+        }
+
+        if (id) {
+            // Usa os dados que o Flask confirmou no banco.
+            const salvo = resultado.vegetal;
+
+            if (!salvo) {
+                throw new Error(
+                    'O servidor não confirmou os dados atualizados.'
+                );
+            }
+
+            const indice = vegetables.findIndex(
+                v => String(v.id) === String(salvo.id)
+            );
+
+            const vegetalAtualizado = {
+                id: String(salvo.id),
+                name: salvo.nome,
+                buyDate: normalizarData(salvo.dataCompra),
+                expDate: normalizarData(salvo.dataValidade),
+                quantity: Number(salvo.quantidade),
+                estado: salvo.estado,
+                categoria: salvo.categoria
+            };
+
+            if (indice !== -1) {
+                vegetables[indice] = vegetalAtualizado;
+            } else {
+                vegetables.push(vegetalAtualizado);
+            }
+
+            atualizarTudo();
+
+        } else {
+            // Cadastro novo: busca a lista atualizada no banco.
+            await carregarVegetais();
+        }
+
+        closeModal();
+
+        alert(
+            resultado.mensagem ||
+            'Vegetal salvo com sucesso!'
+        );
+
+    } catch (erro) {
+        console.error('Erro ao salvar vegetal:', erro);
+
+        alert(
+            erro.message ||
+            'Não foi possível salvar o vegetal.'
+        );
+
+    } finally {
+        salvandoVegetal = false;
+        botao.disabled = false;
+        botao.textContent = 'Salvar';
     }
+}
 
-    function editVegetable(id) {
-      const veg = vegetables.find(v => v.id === id);
-      if (veg) openModal(veg);
+function editVegetable(id) {
+    const veg = vegetables.find(v => String(v.id) === String(id));
+
+    if (veg) openModal(veg);
+}
+
+async function deleteVegetable(id) {
+    if (!confirm('Deseja remover este vegetal da lista?')) return;
+
+    try {
+        const resposta = await fetch(`/api/vegetais/${encodeURIComponent(id)}`, {
+            method: 'DELETE'
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(resultado.erro || 'Erro ao excluir vegetal.');
+        }
+
+        await carregarVegetais();
+
+        alert(resultado.mensagem || 'Vegetal excluído com sucesso!');
+
+    } catch (erro) {
+        console.error('Erro ao excluir vegetal:', erro);
+        alert(erro.message || 'Não foi possível excluir o vegetal.');
     }
+}
 
-    function deleteVegetable(id) {
-      if (confirm('Deseja remover este vegetal da lista?')) {
-        vegetables = vegetables.filter(v => v.id !== id);
-        renderVegetables();
-      }
-    }
 
-    // CALENDÁRIO DINÂMICO
-    function changeMonth(delta) {
-      currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
-      renderCalendar();
-    }
+// ==========================================
+// CALENDÁRIO
+// ==========================================
 
-    function renderCalendar() {
-      const monthYearEl = document.getElementById('calendarMonthYear');
-      const gridEl = document.getElementById('calendarDaysGrid');
-      const upcomingEl = document.getElementById('upcomingList');
+function changeMonth(delta) {
+    currentCalendarDate.setDate(1);
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+    renderCalendar();
+}
 
-      const year = currentCalendarDate.getFullYear();
-      const month = currentCalendarDate.getMonth();
+function renderCalendar() {
+    const monthYearEl = document.getElementById('calendarMonthYear');
+    const gridEl = document.getElementById('calendarDaysGrid');
+    const upcomingEl = document.getElementById('upcomingList');
 
-      monthYearEl.textContent = currentCalendarDate.toLocaleDateString('pt-BR', {
+    if (!monthYearEl || !gridEl || !upcomingEl) return;
+
+    const year = currentCalendarDate.getFullYear();
+    const month = currentCalendarDate.getMonth();
+
+    monthYearEl.textContent = currentCalendarDate.toLocaleDateString('pt-BR', {
         month: 'long',
         year: 'numeric'
-      });
+    });
 
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-      gridEl.innerHTML = '';
+    gridEl.innerHTML = '';
 
-      for (let i = 0; i < firstDay; i++) {
-        gridEl.innerHTML += `<div></div>`;
-      }
+    for (let i = 0; i < firstDay; i++) {
+        gridEl.appendChild(document.createElement('div'));
+    }
 
-      for (let day = 1; day <= daysInMonth; day++) {
+    for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const expiringToday = vegetables.filter(v => v.expDate === dateStr);
 
-        let cellClass = 'p-2 rounded-lg text-gray-700 hover:bg-gray-200 transition-colors';
-        let titleAttr = '';
+        const expiringToday = vegetables.filter(v =>
+            normalizarData(v.expDate) === dateStr
+        );
+
+        const cell = document.createElement('div');
+        cell.textContent = day;
+        cell.className = 'p-2 rounded-lg text-gray-700 hover:bg-gray-200 transition-colors';
 
         if (expiringToday.length > 0) {
-          const st = calculateStatus(dateStr, expiringToday[0].estado);
-          cellClass = `p-2 ${st.calendarClass} cursor-pointer`;
-          titleAttr = `title="Vencem: ${expiringToday.map(v => v.name).join(', ')}"`;
+            const status = calculateStatus(dateStr, expiringToday[0].estado);
+            cell.className = `p-2 ${status.calendarClass} cursor-pointer`;
+            cell.title = 'Vencem: ' + expiringToday.map(v => v.name).join(', ');
         }
 
-        gridEl.innerHTML += `<div class="${cellClass}" ${titleAttr}>${day}</div>`;
-      }
-
-      // Lista de próximos vencimentos ordenados
-      const sorted = [...vegetables].sort((a, b) => new Date(a.expDate) - new Date(b.expDate));
-      upcomingEl.innerHTML = '';
-
-      if (sorted.length === 0) {
-        upcomingEl.innerHTML = `<p class="text-xs text-gray-400 italic">Nenhum vegetal cadastrado.</p>`;
-      } else {
-        sorted.forEach(veg => {
-          const st = calculateStatus(veg.expDate, veg.estado);
-          upcomingEl.innerHTML += `
-            <div class="flex justify-between items-center bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-              <div>
-                <p class="font-bold text-gray-800 text-sm">${veg.name} <span class="text-xs font-normal text-gray-500">(${veg.quantity} un.)</span></p>
-                <p class="text-xs text-gray-500">Validade: ${formatDateBR(veg.expDate)}</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${st.badgeClass}">
-                ${st.label}
-              </span>
-            </div>
-          `;
-        });
-      }
+        gridEl.appendChild(cell);
     }
 
-    // ABA DE IMPACTO E DESPERDÍCIOS
-    function renderImpacto() {
-      const container = document.getElementById('desperdiciosContainer');
-      container.innerHTML = '';
+    const sorted = [...vegetables].sort((a, b) => {
+        const dataA = normalizarData(a.expDate);
+        const dataB = normalizarData(b.expDate);
 
-      if (database.desperdicios.length === 0) {
-        container.innerHTML = `<p class="text-xs text-gray-500 italic">Nenhum desperdício registrado.</p>`;
+        if (!dataA) return 1;
+        if (!dataB) return -1;
+
+        return dataA.localeCompare(dataB);
+    });
+
+    upcomingEl.innerHTML = '';
+
+    if (sorted.length === 0) {
+        upcomingEl.innerHTML = '<p class="text-xs text-gray-400 italic">Nenhum vegetal cadastrado.</p>';
         return;
-      }
+    }
 
-      database.desperdicios.forEach(item => {
-        container.innerHTML += `
-          <div class="flex justify-between items-center bg-white p-3.5 rounded-lg border border-red-100 shadow-sm">
+    sorted.forEach(veg => {
+        const status = calculateStatus(veg.expDate, veg.estado);
+        const item = document.createElement('div');
+
+        item.className = 'flex justify-between items-center bg-white p-3 rounded-xl border border-gray-200 shadow-sm';
+
+        item.innerHTML = `
             <div>
-              <p class="font-bold text-gray-800 text-sm">${item.vegetal} <span class="text-xs font-normal text-red-600">(-${item.quantidade_perdida} un.)</span></p>
-              <p class="text-xs text-gray-500">Motivo: ${item.motivo}</p>
+                <p class="font-bold text-gray-800 text-sm"></p>
+                <p class="text-xs text-gray-500">Validade: ${formatDateBR(veg.expDate)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${status.badgeClass}">
+                ${status.label}
+            </span>
+        `;
+
+        item.querySelector('p').textContent = `${veg.name} (${veg.quantity} un.)`;
+        upcomingEl.appendChild(item);
+    });
+}
+
+
+// ==========================================
+// IMPACTO
+// ==========================================
+
+function renderImpacto() {
+    const container = document.getElementById('desperdiciosContainer');
+
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    if (database.desperdicios.length === 0) {
+        container.innerHTML = '<p class="text-xs text-gray-500 italic">Nenhum desperdício registrado.</p>';
+        return;
+    }
+
+    database.desperdicios.forEach(item => {
+        const elemento = document.createElement('div');
+
+        elemento.className = 'flex justify-between items-center bg-white p-3.5 rounded-lg border border-red-100 shadow-sm';
+
+        elemento.innerHTML = `
+            <div>
+                <p class="font-bold text-gray-800 text-sm"></p>
+                <p class="text-xs text-gray-500"></p>
             </div>
             <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-md">
-              ${formatDateBR(item.data_perda)}
+                ${formatDateBR(item.data_perda)}
             </span>
-          </div>
         `;
-      });
-    }
 
+        elemento.querySelector('p').textContent =
+            `${item.vegetal} (-${item.quantidade_perdida} un.)`;
+
+        elemento.querySelectorAll('p')[1].textContent =
+            `Motivo: ${item.motivo}`;
+
+        container.appendChild(elemento);
+    });
+}
+
+
+// ==========================================
 // INICIALIZAÇÃO
+// ==========================================
+
 document.addEventListener('DOMContentLoaded', () => {
-  carregarVegetais();
+    carregarVegetais();
 });
-  </script>
+</script>
+
 {% endblock %}

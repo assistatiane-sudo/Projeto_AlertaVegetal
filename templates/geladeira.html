@@ -253,6 +253,12 @@
       </nav>
     </header>
 
+     <a href="{{ url_for('logout') }}"
+   class="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-lg transition">
+    <i class="fas fa-sign-out-alt"></i>
+    Sair da conta
+    </a>
+
     <!-- ABA 1: MINHA GELADEIRA -->
     <main id="aba-geladeira">
       <div class="secao">
@@ -311,7 +317,7 @@
 
         <div class="campo">
           <label>Quantidade</label>
-          <input type="text" id="quantidade" required placeholder="Ex.: 2 unidades">
+          <input type="number" id="quantidade" min="1" step="1" required placeholder="Ex.: 2">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -387,10 +393,14 @@
         </div>
 
         <div class="cartao items-start text-left gap-2">
-          <div class="font-bold text-emerald-800"><span id="valCo2">0</span> kg de CO₂ evitados</div>
-          <div class="font-bold text-emerald-800"><span id="valKg">0</span> kg de alimentos salvos</div>
+          <div class="font-bold text-emerald-800">
+            <span id="valAtivos">0</span> alimentos ainda na geladeira
+          </div>
+
+          <div class="font-bold text-emerald-800">
+            <span id="valDesperdicados">0</span> alimentos desperdiçados
+          </div>
         </div>
-      </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white border rounded-2xl p-4 flex items-center gap-4">
@@ -412,7 +422,7 @@
             </svg>
             <span id="pctDesperdicio" class="absolute font-bold text-xs">0%</span>
           </div>
-          <span class="font-bold text-emerald-900">Desperdício<br>Evitado</span>
+          <span class="font-bold text-emerald-900">Desperdício<br>Registrado</span>
         </div>
       </div>
     </main>
@@ -425,7 +435,8 @@
 
     let totalAproveitados = 0;
     let totalEstragados = 0;
-    let mesAtual = new Date(2026, 9, 1);
+    let mesAtual = new Date();
+    mesAtual.setDate(1);
 
 
 async function carregarVegetais() {
@@ -462,11 +473,17 @@ async function carregarVegetais() {
 
     // Dias Restantes
     function calcularDias(validadeStr) {
+      if (!validadeStr) return 0;
+
       const hoje = new Date();
       hoje.setHours(0, 0, 0, 0);
-      const [a, m, d] = validadeStr.split('-');
-      const val = new Date(a, m - 1, d);
-      return Math.ceil((val - hoje) / (1000 * 60 * 60 * 24));
+
+      const [ano, mes, dia] = validadeStr.split('-').map(Number);
+
+      const validade = new Date(ano, mes - 1, dia);
+      validade.setHours(0, 0, 0, 0);
+
+      return Math.round((validade - hoje) / (1000 * 60 * 60 * 24));
     }
 
     // Exibir Geladeira
@@ -474,38 +491,64 @@ async function carregarVegetais() {
       const tbody = document.getElementById('listaGeladeira');
       tbody.innerHTML = '';
 
-      if (vegetais.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-gray-400">Sua geladeira está vazia.</td></tr>`;
+      if (!vegetais || vegetais.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-4 text-gray-400">
+              Sua geladeira está vazia.
+            </td>
+          </tr>
+        `;
         return;
       }
 
       vegetais.forEach(v => {
+        if (!v.dataValidade) return;
+
         const dias = calcularDias(v.dataValidade);
+
         let statusClass = 'bg-emerald-100 text-emerald-800';
-        let statusTexto = `Validade Ok (${dias}d)`;
+        let statusTexto = `Validade OK (${dias} dias)`;
 
         if (dias < 0) {
           statusClass = 'bg-rose-100 text-rose-800';
           statusTexto = 'Vencido';
         } else if (dias <= 3) {
           statusClass = 'bg-amber-100 text-amber-800';
-          statusTexto = `Atenção (${dias}d)`;
+          statusTexto = `Atenção (${dias} dias)`;
         }
 
-        const [a, m, d] = v.dataValidade.split('-');
+        const [ano, mes, dia] = v.dataValidade.split('-');
 
         const tr = document.createElement('tr');
+
         tr.innerHTML = `
-          <td class="font-bold text-emerald-900">${v.nome}</td>
-          <td>${v.categoria}</td>
+          <td class="font-bold text-emerald-900"></td>
+          <td></td>
           <td>${v.quantidade}</td>
-          <td>${d}/${m}/${a}</td>
-          <td><span class="px-2 py-1 rounded-full text-xs font-bold ${statusClass}">${statusTexto}</span></td>
+          <td>${dia}/${mes}/${ano}</td>
+          <td>
+            <span class="px-2 py-1 rounded-full text-xs font-bold ${statusClass}">
+              ${statusTexto}
+            </span>
+          </td>
           <td class="text-center">
-            <button onclick="consumirItem(${v.id})" class="botao text-xs py-1 px-2">✓ Aproveitar</button>
-            <button onclick="excluirItem(${v.id})" class="text-gray-400 hover:text-rose-600 font-bold ml-2">✕</button>
+            <button onclick="consumirItem(${Number(v.id)})"
+              class="botao text-xs py-1 px-2">
+              ✓ Aproveitar
+            </button>
+
+            <button onclick="excluirItem(${Number(v.id)})"
+              class="text-gray-400 hover:text-rose-600 font-bold ml-2">
+              ✕
+            </button>
           </td>
         `;
+
+        // Evita inserir o nome e a categoria diretamente como HTML.
+        tr.children[0].textContent = v.nome;
+        tr.children[1].textContent = v.categoria || 'Geral';
+
         tbody.appendChild(tr);
       });
     }
@@ -576,13 +619,34 @@ async function consumirItem(id) {
 async function salvarItem(e) {
   e.preventDefault();
 
+  const nome = document.getElementById('nome').value.trim();
+  const categoria = document.getElementById('categoria').value;
+  const quantidade = Number(document.getElementById('quantidade').value);
+  const dataCompra = document.getElementById('dataArmazenamento').value;
+  const dataValidade = document.getElementById('dataValidade').value;
+
+  if (!nome || !categoria || !dataCompra || !dataValidade) {
+    alert('Preencha todos os campos.');
+    return;
+  }
+
+  if (!Number.isInteger(quantidade) || quantidade <= 0) {
+    alert('Informe uma quantidade inteira maior que zero.');
+    return;
+  }
+
+  if (dataValidade < dataCompra) {
+    alert('A validade não pode ser anterior à data de armazenamento.');
+    return;
+  }
+
   const novo = {
-    nome: document.getElementById('nome').value.trim(),
-    categoria: document.getElementById('categoria').value,
-    quantidade: Number(document.getElementById('quantidade').value),
-    dataCompra: document.getElementById('dataArmazenamento').value,
-    dataValidade: document.getElementById('dataValidade').value,
-    estado: "Bom"
+    nome,
+    categoria,
+    quantidade,
+    dataCompra,
+    dataValidade,
+    estado: 'Bom'
   };
 
   try {
@@ -597,19 +661,20 @@ async function salvarItem(e) {
     const dados = await resposta.json();
 
     if (!resposta.ok) {
-      alert(dados.erro || 'Não foi possível cadastrar.');
+      alert(dados.erro || 'Não foi possível cadastrar o alimento.');
       return;
     }
 
-    alert('Vegetal cadastrado com sucesso!');
+    alert(dados.mensagem || 'Alimento cadastrado com sucesso!');
 
     document.getElementById('formAlimento').reset();
 
     await carregarVegetais();
+
     trocarAba('geladeira');
 
   } catch (erro) {
-    console.error('Erro ao salvar:', erro);
+    console.error('Erro ao salvar alimento:', erro);
     alert('Erro de comunicação com o servidor.');
   }
 }
@@ -689,48 +754,57 @@ async function salvarItem(e) {
 
    
 // Impacto - dados reais do banco
+
+
 async function carregarImpacto() {
   try {
     const resposta = await fetch('/api/impacto');
-
-    if (!resposta.ok) {
-      throw new Error('Não foi possível buscar os dados.');
-    }
-
     const dados = await resposta.json();
 
-    const aproveitados = dados.totalAproveitados;
-    const perdidos = dados.totalEstragados;
-    const total = dados.totalRegistrado;
+    if (!resposta.ok) {
+      throw new Error(dados.erro || 'Não foi possível carregar o impacto.');
+    }
 
-    const pctAproveitada = dados.percentualAproveitamento;
-    const pctDesperdicio = total > 0
-      ? Math.round((perdidos / total) * 100)
-      : 0;
+    const aproveitados = Number(dados.totalAproveitados) || 0;
+    const desperdicados = Number(dados.totalEstragados) || 0;
+    const ativos = Number(dados.totalAtivos) || 0;
+
+    const percentualAproveitamento =
+      Math.min(100, Math.max(0, Number(dados.percentualAproveitamento) || 0));
+
+    const percentualDesperdicio =
+      Math.min(100, Math.max(0, Number(dados.percentualDesperdicio) || 0));
 
     document.getElementById('numAproveitados').textContent = aproveitados;
-    document.getElementById('valCo2').textContent = perdidos;
-    document.getElementById('valKg').textContent = total;
+    document.getElementById('valAtivos').textContent = ativos;
+    document.getElementById('valDesperdicados').textContent = desperdicados;
 
     document.getElementById('pctAproveitado').textContent =
-      `${pctAproveitada}%`;
+      `${percentualAproveitamento}%`;
 
     document.getElementById('pctDesperdicio').textContent =
-      `${pctDesperdicio}%`;
+      `${percentualDesperdicio}%`;
 
     document.getElementById('svgAproveitado').setAttribute(
-      'stroke-dasharray', `${pctAproveitada}, 100`
+      'stroke-dasharray',
+      `${percentualAproveitamento}, 100`
     );
 
     document.getElementById('svgDesperdicio').setAttribute(
-      'stroke-dasharray', `${pctDesperdicio}, 100`
+      'stroke-dasharray',
+      `${percentualDesperdicio}, 100`
     );
 
   } catch (erro) {
     console.error('Erro ao carregar impacto:', erro);
+    alert(erro.message);
   }
 }
 
+
+document.addEventListener('DOMContentLoaded', () => {
+  carregarVegetais();
+});
   </script>
 </body>
 </html>
