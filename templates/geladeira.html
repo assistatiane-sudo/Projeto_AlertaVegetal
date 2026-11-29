@@ -1,14 +1,6 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alerta Vegetal</title>
-  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4888/4888029.png">
-</head>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -228,8 +220,6 @@
       transition: stroke-dasharray 0.5s ease;
     }
   </style>
-</head>
-<body>
 
   <!-- Estrutura Principal -->
   <div class="aplicativo">
@@ -301,7 +291,15 @@
       <form id="formAlimento" onsubmit="salvarItem(event)" class="formulario">
         <div class="campo">
           <label>Nome do alimento</label>
-          <input type="text" id="nome" required placeholder="Ex.: Tomate">
+          <input
+            type="text"
+            id="nome"
+            required
+            maxlength="50"
+            pattern="[A-Za-zÀ-ÿ\s]+"
+            title="Digite apenas letras e espaços."
+            placeholder="Ex.: Tomate"
+          >
         </div>
 
         <div class="campo">
@@ -324,7 +322,7 @@
           <div class="campo">
             <label>Armazenamento</label>
             <input type="date" id="dataArmazenamento" required>
-          </div>
+</div>
           <div class="campo">
             <label>Validade</label>
             <input type="date" id="dataValidade" required>
@@ -401,6 +399,7 @@
             <span id="valDesperdicados">0</span> alimentos desperdiçados
           </div>
         </div>
+      </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white border rounded-2xl p-4 flex items-center gap-4">
@@ -476,14 +475,12 @@ async function carregarVegetais() {
       if (!validadeStr) return 0;
 
       const hoje = new Date();
-      hoje.setHours(0, 0, 0, 0);
+      const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
 
       const [ano, mes, dia] = validadeStr.split('-').map(Number);
+      const validadeUTC = Date.UTC(ano, mes - 1, dia);
 
-      const validade = new Date(ano, mes - 1, dia);
-      validade.setHours(0, 0, 0, 0);
-
-      return Math.round((validade - hoje) / (1000 * 60 * 60 * 24));
+      return Math.round((validadeUTC - hojeUTC) / 86400000);
     }
 
     // Exibir Geladeira
@@ -731,7 +728,14 @@ async function salvarItem(e) {
       const container = document.getElementById('listaProximos');
       container.innerHTML = '';
 
-      const ordenados = [...vegetais].sort((a, b) => new Date(a.dataValidade) - new Date(b.dataValidade));
+      const ordenados = [...vegetais]
+        .filter(v => v.dataValidade)
+        .sort((a, b) => a.dataValidade.localeCompare(b.dataValidade));
+
+      if (ordenados.length === 0) {
+        container.textContent = 'Nenhum alimento cadastrado.';
+        return;
+      }
 
       ordenados.forEach(v => {
         const dias = calcularDias(v.dataValidade);
@@ -739,15 +743,28 @@ async function salvarItem(e) {
 
         const div = document.createElement('div');
         div.className = "bg-white p-3 rounded-xl border flex justify-between items-center text-sm";
-        div.innerHTML = `
-          <div>
-            <div class="font-bold text-emerald-900">${v.nome}</div>
-            <div class="text-xs text-gray-400">${d}/${m}/${a}</div>
-          </div>
-          <span class="px-2 py-1 rounded-lg text-xs font-bold ${dias <= 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
-            ${dias <= 0 ? 'Vencido' : `${dias} dias`}
-          </span>
-        `;
+
+        const informacoes = document.createElement('div');
+        const nome = document.createElement('div');
+        nome.className = 'font-bold text-emerald-900';
+        nome.textContent = v.nome || 'Alimento sem nome';
+
+        const data = document.createElement('div');
+        data.className = 'text-xs text-gray-400';
+        data.textContent = `${d}/${m}/${a}`;
+
+        informacoes.append(nome, data);
+
+        const status = document.createElement('span');
+        status.className = `px-2 py-1 rounded-lg text-xs font-bold ${
+          dias < 0 ? 'bg-rose-100 text-rose-800' :
+          dias <= 3 ? 'bg-amber-100 text-amber-800' :
+          'bg-emerald-100 text-emerald-800'
+        }`;
+        status.textContent = dias < 0 ? 'Vencido' :
+          dias === 0 ? 'Vence hoje' : `${dias} dias`;
+
+        div.append(informacoes, status);
         container.appendChild(div);
       });
     }
@@ -803,9 +820,29 @@ async function carregarImpacto() {
 
 
 document.addEventListener('DOMContentLoaded', () => {
+  const campoArmazenamento = document.getElementById('dataArmazenamento');
+  const campoValidade = document.getElementById('dataValidade');
+
+  // Sugestão inicial: 7 dias após a data de armazenamento.
+  // O usuário ainda pode alterar a validade manualmente.
+  campoArmazenamento.addEventListener('change', () => {
+    if (!campoArmazenamento.value) {
+      campoValidade.value = '';
+      return;
+    }
+
+    const [ano, mes, dia] = campoArmazenamento.value.split('-').map(Number);
+    const data = new Date(ano, mes - 1, dia);
+    data.setDate(data.getDate() + 7);
+
+    const anoValidade = data.getFullYear();
+    const mesValidade = String(data.getMonth() + 1).padStart(2, '0');
+    const diaValidade = String(data.getDate()).padStart(2, '0');
+
+    campoValidade.value = `${anoValidade}-${mesValidade}-${diaValidade}`;
+  });
+
   carregarVegetais();
 });
   </script>
-</body>
-</html>
 {% endblock %}
