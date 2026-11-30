@@ -1,0 +1,102 @@
+CREATE DATABASE IF NOT EXISTS projeto_alertavegetal;
+USE projeto_alertavegetal;
+
+-- Tabela usuario
+CREATE TABLE usuario (
+    id_usuario INT NOT NULL AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    senha VARCHAR(50) NOT NULL,
+    PRIMARY KEY (id_usuario)
+);
+
+-- Tabela cliente
+CREATE TABLE cliente (
+    id_cliente INT NOT NULL AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    telefone VARCHAR(20),
+    email VARCHAR(100),
+    endereco VARCHAR(150),
+    PRIMARY KEY (id_cliente)
+);
+
+-- Tabela fornecedor
+CREATE TABLE fornecedor (
+    id_fornecedor INT NOT NULL AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    telefone VARCHAR(20),
+    email VARCHAR(100),
+    endereco VARCHAR(150),
+    PRIMARY KEY (id_fornecedor)
+);
+
+-- Tabela vegetais
+CREATE TABLE vegetais (
+    id_vegetal INT NOT NULL AUTO_INCREMENT,
+    nome VARCHAR(50) NOT NULL,
+    data_compra DATE,
+    data_validade DATE,
+    quantidade INT,
+    estado VARCHAR(30),
+    id_usuario INT,
+    categoria VARCHAR(50),
+    PRIMARY KEY (id_vegetal),
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+);
+
+-- Tabela aproveitamentos
+CREATE TABLE aproveitamentos (
+    id_aproveitamento INT NOT NULL AUTO_INCREMENT,
+    id_vegetal INT NOT NULL,
+    quantidade_aproveitada INT NOT NULL,
+    data_aproveitamento DATE NOT NULL,
+    PRIMARY KEY (id_aproveitamento),
+    FOREIGN KEY (id_vegetal) REFERENCES vegetais(id_vegetal)
+);
+
+-- Tabela desperdicios
+CREATE TABLE desperdicios (
+    id_desperdicio INT NOT NULL AUTO_INCREMENT,
+    id_vegetal INT,
+    motivo VARCHAR(100),
+    quantidade_perdida INT,
+    data_perda DATE,
+    PRIMARY KEY (id_desperdicio),
+    FOREIGN KEY (id_vegetal) REFERENCES vegetais(id_vegetal)
+);
+
+USE projeto_alertavegetal;
+
+-- 1. Inserir dados na tabela 'usuario'
+INSERT INTO usuario (id_usuario, nome, email, senha) VALUES 
+(1, 'Tatiane Assis', 'TAssis@gmail.com', '1254'),
+(2, 'Beatriz Assis', 'BeAssis@gmail.com', '5467'),
+(3, 'Enzo Gabriel de Morais Barbado', 'enzo.barbado@escola.pr.gov.br', '1213'),
+(4, 'Vinicius Faian Zanin', 'v.zanin@escola.pr.gov.br', '1234');
+
+-- 2. Inserir dados na tabela 'cliente'
+INSERT INTO cliente (id_cliente, nome, telefone, email, endereco) VALUES 
+(1, 'Maria Oliveira', '4459978677', 'maria@gmailcom', 'Rua Paraná, 200'),
+(2, 'Joao Santos', '4459967898', 'joao@gmail.com', 'Rua Brasil,300');
+
+-- 3. Inserir dados na tabela 'fornecedor'
+INSERT INTO fornecedor (id_fornecedor, nome, telefone, email, endereco) VALUES 
+(1, 'Horta Verde', '449897889', 'hortaverde@gmail.com', 'Rua das Flores, 100'),
+(2, 'Fazenda Boa Colheita', '4456678979', 'boacolheita@gmail.com', 'Estrada Rural, 50');
+
+-- 4. Inserir dados na tabela 'vegetais'
+INSERT INTO vegetais (id_vegetal, nome, data_compra, data_validade, quantidade, estado, id_usuario, categoria) VALUES 
+(1, 'Alface', '2026-11-19', '2026-12-04', 5, 'Sem validade', 1, NULL),
+(2, 'Tomate', '2026-10-04', '2026-12-06', 10, 'Fresco & Seguro', 1, 'Geral'),
+(3, 'Cenoura', '2026-11-02', '2027-01-25', 12, 'Fresco & Seguro', 1, 'Geral'),
+(4, 'Batata', '2026-11-26', '2026-12-10', 5, 'Fresco & Seguro', 1, 'Geral'),
+(5, 'Berinjela', '2026-11-28', '2026-12-05', 2, 'Fresco & Seguro', 3, 'Geral'),
+(6, 'Cenoura', '2026-11-25', '2026-12-27', 1, 'Fresco & Seguro', 3, 'Geral'),
+(7, 'Tomate', '2026-11-14', '2026-11-19', 1, 'Vencido', 3, 'Geral'),
+(8, 'Abóbora', '2026-11-14', '2026-11-19', 1, 'Vencido', 3, 'Geral'),
+(9, 'Alface', '2026-11-28', '2026-12-05', 3, 'Fresco & Seguro', 3, 'Geral');
+
+-- 5. Inserir dados na tabela 'desperdicios'
+INSERT INTO desperdicios (id_desperdicio, id_vegetal, motivo, quantidade_perdida, data_perda) VALUES 
+(1, 1, 'passou da validade', 3, '2026-09-24'),
+(2, 3, 'Amadurecimento excessivo', 4, '2026-09-25');
